@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Rebuild the fixed AllSkills_P pak for "All Weapons Unlockable" (Nexus #110).
+#
+# WHAT'S WRONG: the mod's WeaponsDetailsData override is a WHOLE-TABLE override frozen at April
+# (53 rows). It overwrites the live 56-row table, deleting the 3 rows the current build added
+# (RFL01_Blue/Green/Red — dev-test rows). The 7 skill-tree roots are fine (they graft weapon
+# ALLOWUSE skills that all still resolve; 0 dangling).
+#
+# THE FIX: rebuild WeaponsDetailsData = the CURRENT 56-row base table + the mod's 18 AllowTags
+# edits re-applied (pistols +BagMan, SMGs +BagMan+OldMan), dropping nothing. Ship the 7 skill
+# roots unchanged (re-cooked from the mod onto the current build). Future-proof: no whole-table
+# revert.
+#
+# Requires: retoc (tools/retoc/retoc.exe), the game installed, .NET 8 SDK (tools/tablepatch),
+#   the forever-winter-datamine usmap, python3, and the original mod under upstream/.
+# Re-run after a future patch that adds/changes weapon rows (re-bases onto the new table).
+set -euo pipefail
+
+REPO="H:/Github Repositories/AllWeaponsUnlockableFix"
+GAME_PAKS="H:/SteamLibrary/steamapps/common/The Forever Winter/Windows/ForeverWinter/Content/Paks"
+AES="0x84B2244BE0AF90C22976D739FA0665569219F4CEA119CEA37C81F2D9ABEE4795"
+RETOC="$REPO/tools/retoc/retoc.exe"
+USMAP="H:/Github Repositories/forever-winter-datamine/datamine/mappings/ForeverWinter-5.4.2.usmap"
+MOD="$REPO/upstream/All Weapons Unlockable"
+ALLOWTAGS="$REPO/tools/mod_allowtags.json"   # rowname -> mod's AllowTags (vendored from the mod decode)
+
+STAGE="$REPO/work/staging-full"; LEGSK="$REPO/work/legacy-skills"; LEGBASE="$REPO/work/legacy-base"
+LEGFIX="$REPO/work/legacy-fixed"; BUILD="$REPO/work/build-legacy"; OUT="$REPO/dist/AllWeaponsUnlockableFix"
+
+SKILLS="EarlyAccess_BagMan_Root EarlyAccess_Gunhead_Root EarlyAccess_MaskMan_Root \
+EarlyAccess_OldMan_Root EarlyAccess_ScavGirl_ROOT EarlyAccess_Shaman_Root"
+
+echo "[1/6] stage current game (hardlinks) + original mod renamed zzz_ (wins FPackageId collision)"
+rm -rf "$STAGE"; mkdir -p "$STAGE"
+for f in "$GAME_PAKS"/*; do [ -f "$f" ] && ln "$f" "$STAGE/$(basename "$f")"; done
+for e in pak ucas utoc; do cp "$MOD/AllSkills_P.$e" "$STAGE/zzz_AllSkills_P.$e"; done
+
+echo "[2/6] to-legacy the 6 skill roots from the mod (mod wins; imports resolve vs current base)"
+rm -rf "$LEGSK"; mkdir -p "$LEGSK"
+for k in $SKILLS; do "$RETOC" -a "$AES" to-legacy --version UE5_4 -f "$k" "$STAGE" "$LEGSK" >/dev/null 2>&1; done
+
+echo "[3/6] to-legacy the CURRENT base WeaponsDetailsData (56 rows, to patch)"
+rm -rf "$LEGBASE"; mkdir -p "$LEGBASE"
+"$RETOC" -a "$AES" to-legacy --version UE5_4 -f "WeaponsDetailsData" "$GAME_PAKS" "$LEGBASE" >/dev/null 2>&1
+
+echo "[4/6] patch: apply the mod's 18 AllowTags edits onto the 56-row base table (UAssetAPI)"
+rm -rf "$LEGFIX"; mkdir -p "$LEGFIX/ForeverWinter/Content/Blueprints/Data"
+dotnet build -c Release -v q --nologo "$REPO/tools/tablepatch/tablepatch.csproj" >/dev/null 2>&1
+dotnet run -c Release --no-build --project "$REPO/tools/tablepatch/tablepatch.csproj" -- patch \
+  "$LEGBASE/ForeverWinter/Content/Blueprints/Data/WeaponsDetailsData.uasset" \
+  "$USMAP" "$ALLOWTAGS" \
+  "$LEGFIX/ForeverWinter/Content/Blueprints/Data/WeaponsDetailsData.uasset"
+
+echo "[5/6] assemble legacy tree (7 skill roots + fixed table + scriptobjects.bin)"
+rm -rf "$BUILD"; mkdir -p "$BUILD/ForeverWinter/Content/Blueprints/Data"
+cp -r "$LEGSK/ForeverWinter" "$BUILD/"
+cp "$LEGFIX/ForeverWinter/Content/Blueprints/Data/WeaponsDetailsData".{uasset,uexp} "$BUILD/ForeverWinter/Content/Blueprints/Data/"
+cp "$LEGSK/scriptobjects.bin" "$BUILD/"
+
+echo "[6/6] to-zen -> fixed pak + verify"
+mkdir -p "$OUT"
+"$RETOC" to-zen --version UE5_4 "$BUILD" "$OUT/AllSkills_P.utoc" >/dev/null 2>&1
+"$RETOC" verify "$OUT/AllSkills_P.utoc"
+echo "DONE -> $OUT"

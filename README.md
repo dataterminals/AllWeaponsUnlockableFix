@@ -4,9 +4,13 @@ A compatibility review/repair of the community mod **All Weapons Unlockable** fo
 *The Forever Winter* (Nexus mod [#110](https://www.nexusmods.com/theforeverwinter/mods/110)),
 targeting the current game build.
 
-> **Status:** WIP — diagnosis complete, fix pending. Target build **24097213 (0.9.3.9.2)**.
-> See [`WORKLOG.md`](WORKLOG.md) for the running log and [`docs/diagnosis.md`](docs/diagnosis.md)
-> for the full analysis.
+> **Status:** fix built & verified (static) — pending in-game test. Target build **24097213 (0.9.3.9.2)**.
+> Get [`dist/AllWeaponsUnlockableFix/`](dist/AllWeaponsUnlockableFix). See [`WORKLOG.md`](WORKLOG.md),
+> [`docs/diagnosis.md`](docs/diagnosis.md), and [`docs/fix-notes.md`](docs/fix-notes.md).
+>
+> Note: static analysis found the **original mod already works** on the current build (no crash;
+> skill grafts resolve). This rebuild is a correctness/future-proofing pass — it stops the mod's
+> whole-table `WeaponsDetailsData` override from reverting the live weapon table to April.
 
 ## What the mod does
 

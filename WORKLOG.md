@@ -108,8 +108,96 @@ edits re-applied (and DROP nothing) → a future-proof rebase, same spirit as th
 "rebase onto current build." Skill-tree overrides ship unchanged (they're already correct). This
 removes the whole-table-revert footgun and keeps the mod's intended character-access widening.
 
-### Next
-- [ ] Confirm with user the exact observed symptom (crash? weapons not unlocking? just stale?).
-- [ ] Build the rebased 56-row `WeaponsDetailsData` (base + 18 AllowTags patches) and repack.
-- [ ] Verify the rebuilt pak (retoc verify + decode round-trip in a full mount).
-- [ ] Package `dist/` + install/test notes; user in-game test on 24097213.
+### User check-in
+User has **not personally reproduced** a break — flagged it as "seemed broken" because it's an old
+(April) mod. Plan agreed: **(2) investigate runtime unlock behaviour, then (1) build the table rebase.**
+
+---
+
+## 2026-07-10 — Session 1 (cont.): runtime unlock investigation
+
+**Question:** does the mod's cross-character skill grafting actually unlock weapons on 24097213, or is
+there a runtime gate my asset diff can't see?
+
+### How weapon unlocking works (two gates)
+A character can use a weapon when **both**:
+1. **`RequiredGameplayTags`** on the weapon row is satisfied — weapons require
+   `PlayerSkill.Global.<CLASS>.AllowUse` (e.g. RFL01 → `PlayerSkill.Global.RFL.AllowUse`).
+2. **`AllowTags`** on the weapon row lists the character (`Pawn.Player.<Char>`).
+
+### The grafted skills grant GLOBAL unlocks (so the graft is sound)
+Each `SD_Skill_<Char>_<CLASS>_ALLOWUSE` is an `FWSkillDefinition` whose `SkillEffects` apply a
+**global** GameplayEffect and whose `SkillTag` is a **global** tag:
+- `..._HRF_ALLOWUSE` → `GE_Skill_Global_HRF_ALLOWUSE`, tag `PlayerSkill.Global.HRF.AllowUse`
+- HMG/GRL/LMG likewise → `PlayerSkill.Global.<CLASS>.AllowUse`
+
+The character namespace in the skill's *name* is cosmetic — the effect/tag are global, and weapons
+require exactly those global tags. So grafting `SD_Skill_MaskMan_HRF_ALLOWUSE` into ScavGirl's tree,
+when purchased, grants `PlayerSkill.Global.HRF.AllowUse` → satisfies gate 1 for any HRF weapon.
+
+### `AllowTags` is a soft list, not the hard equip gate
+Base ships purchasable weapon-skill nodes for character/class combos that `AllowTags` **excludes**
+(e.g. `SD_Skill_BagMan_GRL_ALLOWUSE` and `SD_Skill_MaskMan_GRL_ALLOWUSE` exist, yet base GRL AllowTags
+= Gunhead only). A hard equip gate would make those shipped skills un-usable — so `AllowTags` is
+eligibility/loadout-visibility, and the **skill/`RequiredGameplayTags` is the real unlock gate**.
+Base weapon-skill coverage per character (existing `*_ALLOWUSE` nodes): BagMan {GRL,HMG},
+MaskMan {GRL,HRF,LMG}, Shaman {SMG}; most weapon access flows through `SD_Skill_Global_<CLASS>_Expert`
+lines seen in each character's default root.
+
+### Verdict — the mod WORKS on 24097213
+- No crash (all overrides load/bind/deserialize; FPackageID 8/8).
+- Skill grafts grant global weapon-unlock tags → weapons become usable on the grafted characters.
+- `AllowTags` edits (BagMan→pistols, BagMan+OldMan→SMGs) handle those classes' eligibility.
+- The mod's cross-character grafting is a valid technique on the current build; nothing the July
+  patches changed defeats it.
+
+The **only** real defect remains the stale whole-table `WeaponsDetailsData` override (reverts the
+table to April, currently drops 3 orphan dev-test rows). Fixing it is future-proofing, not un-bricking.
+
+### Fix decision (faithful rebase)
+Rebuild `WeaponsDetailsData` = **current 56-row base table** + the mod's **18 `AllowTags` edits**
+re-applied verbatim (pistols +BagMan, SMGs +BagMan+OldMan), dropping nothing. Faithful to the
+original mod's behaviour; removes the whole-table-revert footgun. Skill roots ship unchanged.
+(Not going "open every weapon to all 6 characters" — that would change the mod's behaviour, and since
+`AllowTags` isn't the equip gate it wouldn't add real unlocks anyway.)
+
+---
+
+## 2026-07-10 — Session 1 (cont.): BUILD — fixed pak built & verified
+
+Built the faithful rebase (`tools/build_fix.sh`, reproducible). Tooling: `retoc` + a new
+`tools/tablepatch` (UAssetAPI 1.1.0) for the DataTable edit.
+
+**Method:**
+1. Stage current game (hardlinks) + original mod `zzz_` (wins FPackageId collision).
+2. `retoc to-legacy` the 6 skill roots from the mod (mod wins; land at canonical `/Game` paths —
+   no repathing needed this time, unlike HeavyRifle's 152 pak).
+3. `retoc to-legacy` the **current base** `WeaponsDetailsData` (56 rows).
+4. `tablepatch patch` (UAssetAPI) applies the mod's **18 AllowTags edits** onto the 56-row base
+   table from a vendored `tools/mod_allowtags.json` (rowname → mod AllowTags). Only touches rows
+   present in the mod (53), leaving `RFL01_Blue/Green/Red` (base) intact.
+5. Assemble legacy tree (7 skill roots + fixed table + `scriptobjects.bin`) → `retoc to-zen`.
+
+**Key de-risker:** UAssetAPI round-trips the base `WeaponsDetailsData` **byte-identically**
+(.uasset + .uexp), so the edit changes only the intended AllowTags bytes — no reserialization drift.
+
+**Verified (no game launch):**
+- `retoc verify` → **verified**. Container matches original (9 chunks, 8 packages, OnDemandMetaData,
+  NoExportInfo, mount `../../../`).
+- **All 8 FPackageIds byte-identical** to the original mod → overrides bind to the same base packages.
+- Decoded the **shipped** pak in a full mount (0 deserialize failures):
+  - `WeaponsDetailsData` = **56 rows**, `RFL01_Blue/Green/Red` present, exactly the 18 AllowTags edits
+    (PST01-08,10 +BagMan; SMG01-09 +BagMan+OldMan), **0** other field changes vs current base.
+  - Skill roots = mod versions (MaskMan 8 / OldMan 10 / ScavGirl 13 / Shaman 11 children), **0 dangling**.
+
+**Delivered:** `dist/AllWeaponsUnlockableFix/` (fixed `AllSkills_P.pak/.ucas/.utoc` + `readme.txt`).
+`docs/fix-notes.md` = what changed + install + test checklist. Added a `dumptree` mode to the shared
+datamine decoder (path-preserving, hash-suffixed) for clean base-vs-mod diffs.
+
+### Status
+- [x] Diagnosis (mod actually works on 24097213; only defect = stale whole-table override).
+- [x] Runtime unlock investigation (skill grafts grant global tags; AllowTags is a soft gate).
+- [x] Build the rebased 56-row `WeaponsDetailsData` + repack; verify (retoc + full-mount decode).
+- [x] Package `dist/` + fix-notes.
+- [ ] **User in-game test on 24097213** (remove original mod → install dist → run docs/fix-notes.md checklist).
+- [ ] (optional) confirm original-author permission before any public redistribution.
