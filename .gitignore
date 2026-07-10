@@ -1,0 +1,36 @@
+# Build artifacts
+**/bin/
+**/obj/
+tools/**/bin/
+tools/**/obj/
+
+# Decode / staging scratch (never committed)
+decode-out/
+staging/
+staging-full/
+work/
+
+# Cooked game/mod binary assets — third-party + game-derived IP; NOT redistributed here.
+# We track the human-readable mod definition / analysis (JSON dumps, notes); not the cooked packs.
+*.pak
+*.ucas
+*.utoc
+*.sig
+*.uasset
+*.uexp
+*.ubulk
+*.usmap
+scriptobjects.bin
+oodle-data-shared.dll
+
+# Third-party binaries (UE4SS, framework dlls, signature-bypass dll)
+*.dll
+
+# Source archives & third-party tools (not tracked)
+*.7z
+*.zip
+tools/retoc/
+
+# EXCEPTION: the built fix package under dist/ IS tracked for this repo — it ships the
+# repaired mod. This deliberately overrides the cooked-asset globs (*.pak/*.ucas/*.utoc) above.
+!dist/**

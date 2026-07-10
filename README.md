@@ -1,0 +1,53 @@
+# All Weapons Unlockable — Fix
+
+A compatibility review/repair of the community mod **All Weapons Unlockable** for
+*The Forever Winter* (Nexus mod [#110](https://www.nexusmods.com/theforeverwinter/mods/110)),
+targeting the current game build.
+
+> **Status:** WIP — diagnosis complete, fix pending. Target build **24097213 (0.9.3.9.2)**.
+> See [`WORKLOG.md`](WORKLOG.md) for the running log and [`docs/diagnosis.md`](docs/diagnosis.md)
+> for the full analysis.
+
+## What the mod does
+
+"All Weapons Unlockable" is a **pure pak mod** (no UE4SS / TFWWorkbench dependency) — the IoStore
+triple `AllSkills_P.pak/.ucas/.utoc`. It overrides **8 base assets** to make every weapon reachable
+on every character, two ways:
+
+- **Skill-tree roots** (7 assets, one per character): grafts weapon-**ALLOWUSE** skill nodes into
+  each character's Early-Access skill tree, so the weapons can be unlocked.
+- **`WeaponsDetailsData`** (the master weapon table): widens each weapon's `AllowTags` so more
+  characters may equip it (adds BagMan to pistols, BagMan+OldMan to SMGs).
+
+## The problem (diagnosis summary)
+
+The mod ships from **April 2026**. On the current build the **skill-tree side is fine** (all grafted
+skills still resolve; every override binds by FPackageId; nothing fails to deserialize). The issue is
+its **`WeaponsDetailsData` override**, which is a **whole-table override frozen at April**: it replaces
+the live 56-row table with a stale 53-row copy, **deleting the 3 rows the current build added**
+(`RFL01_Blue/_Green/_Red` — which happen to be orphan dev-test rows today, so the practical damage is
+currently small). This whole-table revert is a latent footgun that will silently drop any future rows
+the devs add. See [`docs/diagnosis.md`](docs/diagnosis.md).
+
+## Layout
+
+| Path | Contents |
+|------|----------|
+| `upstream/` | Pristine extracted original mod. Reference only; cooked binaries are gitignored. |
+| `docs/` | Diagnosis notes, datamine comparisons. |
+| `tools/` | `retoc` + repair/build scripts (gitignored binaries). |
+| `work/` | Decode/staging scratch + analysis scripts (gitignored). |
+| `dist/` | **Built fixed mod** (tracked once built). |
+| `WORKLOG.md` | Running log. |
+
+## Rebuilding (dev setup)
+
+Needs, all gitignored and re-fetched separately: `retoc` (`tools/retoc/retoc.exe`), the original mod
+paks under `upstream/`, the `forever-winter-datamine` toolchain (+ `ForeverWinter-5.4.2.usmap`), the
+game installed, Python 3, and the .NET 10 SDK.
+
+## Credit
+
+Original mod **All Weapons Unlockable** by its Nexus author (#110). This repository is a community
+**compatibility review/fix**; any redistributed build remains subject to the original author's
+permission.
