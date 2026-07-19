@@ -4,7 +4,10 @@ A compatibility review/repair of the community mod **All Weapons Unlockable** fo
 *The Forever Winter* (Nexus mod [#110](https://www.nexusmods.com/theforeverwinter/mods/110)),
 targeting the current game build.
 
-> **Status:** fix built & verified (static) — pending in-game test. Target build **24097213 (0.9.3.9.2)**.
+> **Status:** built & statically verified. **Two** fixes vs the original: (1) weapon-table rebase,
+> (2) removed ScavGirl's accidental carry-perk grafts (surfaced by an in-game test — see
+> [`WORKLOG.md`](WORKLOG.md) Session 2). Pending a fresh in-game test of the corrected pak.
+> Target build **24097213 (0.9.3.9.2)**.
 > Get [`dist/AllWeaponsUnlockableFix/`](dist/AllWeaponsUnlockableFix). See [`WORKLOG.md`](WORKLOG.md),
 > [`docs/diagnosis.md`](docs/diagnosis.md), and [`docs/fix-notes.md`](docs/fix-notes.md).
 >

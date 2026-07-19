@@ -201,3 +201,53 @@ datamine decoder (path-preserving, hash-suffixed) for clean base-vs-mod diffs.
 - [x] Package `dist/` + fix-notes.
 - [ ] **User in-game test on 24097213** (remove original mod → install dist → run docs/fix-notes.md checklist).
 - [ ] (optional) confirm original-author permission before any public redistribution.
+
+---
+
+## 2026-07-19 — Session 2: in-game test → ScavGirl carry-perk defect found & fixed
+
+**In-game test came back** (community tester on 24097213): ScavGirl gets carry weight/volume perks
+with the mod; an "Equip Runner" unlock appears **twice** on her tree; the 2nd line also unlocks
+Medium Equip Gunrunner / Pack Mule / Heavy Container Gunrunner. None of that belongs in a weapons mod.
+(This is the exact runtime blind spot Session 1 flagged: "0 dangling" checks references, not the
+*gameplay semantics* of a grafted node.)
+
+### Diagnosis (re-decoded live 24097213 paks + our dist pak, full mount)
+Base ScavGirl root = **7** children; mod root = **13** (6 grafts appended). The 6 grafts = 4 intended
+weapon-ALLOWUSE (MaskMan HRF/GRL/LMG, BagMan HMG) + **2 stray CARRY grafts**:
+`SD_Skill_Shaman_PackMule_v1` and `SD_Skill_OldMan_RIG01_AllowUse`.
+- **Audited all 4 modified roots — only ScavGirl is contaminated.** MaskMan (+1), OldMan (+3),
+  Shaman (+4) are weapon-only. So it's a one-character copy-paste slip by the #110 author.
+- Traced the two carry grafts (by SkillName + granted GE):
+  - `OldMan_RIG01_AllowUse` → RIG02→03→04 = Equipment Runner / Medium Equip Gunrunner / Pack Mule /
+    Heavy Container Gunrunner rigs. ScavGirl's **native** line already has Equipment Runner (RIG03)
+    and Equipment Gunrunner (RIG04 = same GE `MediumEquipmentGunRunner_AllowUse1`) → hence the
+    **duplicate** "Equip Runner"; the graft additionally hands her Pack Mule + Heavy Container.
+  - `Shaman_PackMule_v1` → "Carry Capacity v1–v4" (Shaman's signature carry-weight line).
+- **Verdict: bug, not a feature.** The duplication is the tell (nobody adds a 2nd Equipment Runner
+  node); it grafts OldMan's + Shaman's whole chains wholesale; only ScavGirl is hit; carry perks are
+  out of scope for a weapons mod. Community agreed — keeping it would make her a 2nd Shaman.
+
+### Fix — remove the 2 carry grafts from ScavGirl's root
+New tool **`tools/skillpatch`** (UAssetAPI 1.1.0, net8): drops named entries from an
+`FWSkillDefinition.ChildSkills` array (the skill-asset analogue of `tablepatch`). Build straight from
+our verified dist (no `upstream/` needed — dist already carries all 8 assets incl. the fixed table):
+1. Full mount (base hardlinks + our dist as `zzz_`); `retoc to-legacy` all 8 assets.
+2. `skillpatch patch` the ScavGirl root → remove `Shaman_PackMule_v1` + `OldMan_RIG01_AllowUse`
+   (ChildSkills **13 → 11**). Other 7 assets untouched (incl. the 56-row WeaponsDetailsData).
+3. `retoc to-zen` → pak; `retoc verify` → **verified**.
+
+### Verified (no game launch) — decoded the shipped pak, full mount (76.6k files, 0 deserialize fails)
+- ScavGirl root = **11 children**: 4 weapon grafts, **0 carry grafts**; native tree intact.
+- MaskMan / OldMan / Shaman roots = **unchanged** (weapon-only grafts as before).
+- WeaponsDetailsData = **56 rows**, RFL01_Blue/Green/Red present (Session-1 fix preserved).
+- Shipped to `dist/`; rebuilt `dist/AllWeaponsUnlockableFix.zip` (readme refreshed, now matches).
+
+### Status
+- [x] Weapon-table rebase (defect 1).
+- [x] In-game test → surfaced defect 2 (ScavGirl carry grafts).
+- [x] Diagnose + fix defect 2 (`skillpatch`; ScavGirl 13→11; re-verify static).
+- [ ] **Fresh in-game test of the corrected pak** (duplicate Equip Runner gone; ScavGirl carry back to
+      normal; weapons still unlock on MaskMan/OldMan/ScavGirl/Shaman).
+- [ ] Relay to the tester / original #110 author (it's their bug too).
+- [ ] (optional) confirm original-author redistribution permission before any public upload.

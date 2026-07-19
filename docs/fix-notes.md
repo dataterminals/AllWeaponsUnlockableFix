@@ -7,13 +7,21 @@ Target build: **24097213 (0.9.3.9.2)**. Original mod: **All Weapons Unlockable**
 The mod's `WeaponsDetailsData` override was a **whole-table override frozen at April** (53 rows). It
 overwrote the live **56-row** table, deleting the 3 rows the current build added
 (`RFL01_Blue/_Green/_Red`). This fix **rebases** the override onto the current 56-row table and
-re-applies the mod's **18 `AllowTags` edits**, dropping nothing. The 7 skill-tree roots are shipped
-unchanged (they were already correct).
+re-applies the mod's **18 `AllowTags` edits**, dropping nothing.
+
+**Second fix (2026-07-19, after in-game testing).** ScavGirl's skill-tree root shipped **2 stray
+carry-perk grafts** alongside her 4 intended weapon grafts — `SD_Skill_Shaman_PackMule_v1` (Shaman's
+"Carry Capacity" line) and `SD_Skill_OldMan_RIG01_AllowUse` (a full rig chain that *duplicates* the
+Equipment Runner line she already has natively, and adds Pack Mule + Heavy Container Gunrunner rigs).
+This was an accident in the original #110 mod (only ScavGirl is affected; the other 3 modified
+characters got weapon-only grafts). Both are removed (ChildSkills **13 → 11**); her native tree and
+the 4 weapon grafts are kept.
 
 | Piece | Action | Why |
 |---|---|---|
 | `WeaponsDetailsData` | **rebuilt** = current 56-row base table + the mod's 18 AllowTags edits | keeps `RFL01_Blue/Green/Red`; stops reverting the live table to April; preserves the mod's character-access change |
-| 7 skill-tree roots | **kept** (re-cooked from the mod onto the current build) | grafted weapon-ALLOWUSE skills all still resolve (0 dangling); this is the actual unlock mechanism |
+| `ScavGirl` skill root | **patched** — dropped 2 stray carry grafts (PackMule + OldMan rig line) | removes the duplicate Equip Runner line + accidental carry perks; keeps her 4 weapon grafts |
+| Other 6 skill roots | **kept** (re-cooked onto the current build) | grafted weapon-ALLOWUSE skills all resolve (0 dangling); this is the actual unlock mechanism |
 
 The 18 AllowTags edits (identical to the original mod): pistols `PST01-08,10` gain `Pawn.Player.BagMan`;
 SMGs `SMG01-09` gain `Pawn.Player.BagMan` + `Pawn.Player.OldMan`.
