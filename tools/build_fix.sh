@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the fixed AllSkills_P pak for "All Weapons Unlockable" (Nexus #110).
+# Rebuild the fixed AllWeaponsUnlockable_P pak for "All Weapons Unlockable" (Nexus #110).
 #
 # WHAT'S WRONG: the mod's WeaponsDetailsData override is a WHOLE-TABLE override frozen at April
 # (53 rows). It overwrites the live 56-row table, deleting the 3 rows the current build added
@@ -33,6 +33,8 @@ EarlyAccess_OldMan_Root EarlyAccess_ScavGirl_ROOT EarlyAccess_Shaman_Root"
 echo "[1/6] stage current game (hardlinks) + original mod renamed zzz_ (wins FPackageId collision)"
 rm -rf "$STAGE"; mkdir -p "$STAGE"
 for f in "$GAME_PAKS"/*; do [ -f "$f" ] && ln "$f" "$STAGE/$(basename "$f")"; done
+# NOTE: AllSkills_P here is the UPSTREAM author's filename (an INPUT). Our output is named
+# AllWeaponsUnlockable_P (step 6) — do not "unify" these two names.
 for e in pak ucas utoc; do cp "$MOD/AllSkills_P.$e" "$STAGE/zzz_AllSkills_P.$e"; done
 
 echo "[2/6] to-legacy the 6 skill roots from the mod (mod wins; imports resolve vs current base)"
@@ -59,6 +61,6 @@ cp "$LEGSK/scriptobjects.bin" "$BUILD/"
 
 echo "[6/6] to-zen -> fixed pak + verify"
 mkdir -p "$OUT"
-"$RETOC" to-zen --version UE5_4 "$BUILD" "$OUT/AllSkills_P.utoc" >/dev/null 2>&1
-"$RETOC" verify "$OUT/AllSkills_P.utoc"
+"$RETOC" to-zen --version UE5_4 "$BUILD" "$OUT/AllWeaponsUnlockable_P.utoc" >/dev/null 2>&1
+"$RETOC" verify "$OUT/AllWeaponsUnlockable_P.utoc"
 echo "DONE -> $OUT"

@@ -18,7 +18,8 @@ targeting the current game build.
 ## What the mod does
 
 "All Weapons Unlockable" is a **pure pak mod** (no UE4SS / TFWWorkbench dependency) — the IoStore
-triple `AllSkills_P.pak/.ucas/.utoc`. It overrides **8 base assets** to make every weapon reachable
+triple `AllSkills_P.pak/.ucas/.utoc` (this fix ships the same triple renamed
+`AllWeaponsUnlockable_P.*`). It overrides **8 base assets** to make every weapon reachable
 on every character, two ways:
 
 - **Skill-tree roots** (7 assets, one per character): grafts weapon-**ALLOWUSE** skill nodes into

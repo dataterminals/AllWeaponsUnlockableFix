@@ -251,3 +251,22 @@ our verified dist (no `upstream/` needed — dist already carries all 8 assets i
       normal; weapons still unlock on MaskMan/OldMan/ScavGirl/Shaman).
 - [ ] Relay to the tester / original #110 author (it's their bug too).
 - [ ] (optional) confirm original-author redistribution permission before any public upload.
+
+### Pak rename: `AllSkills_P` → `AllWeaponsUnlockable_P`
+The shipped container was still carrying the upstream author's filename, so in the Paks folder our
+rebuild was indistinguishable from the original. Renamed the dist triple (`git mv`) + `build_fix.sh`
+step 6. `_P` retained — it's UE's *patch* suffix and is what mounts the overrides above base content.
+
+- **Safe as a pure file rename; no rebuild needed.** The container name is not embedded anywhere in
+  the `.pak`/`.ucas`/`.utoc` — byte-scanned ASCII + UTF-16, **0 hits** for `AllSkills`; the only
+  strings in the `.utoc` are the 8 overridden asset paths. `retoc verify` → **verified** on the
+  renamed triple. The build script already depended on this being true (step 1 stages the upstream
+  mod as `zzz_AllSkills_P` to win the FPackageId collision).
+- `upstream/`, `docs/diagnosis.md`, and the Session-1/2 entries above deliberately keep
+  `AllSkills_P` — that's the upstream author's **input** filename, not our output. `build_fix.sh`
+  step 1 now carries a NOTE so the two don't get "unified" later.
+- **Install consequence:** the fix no longer overwrites the original by filename, so a leftover
+  `AllSkills_P` now **coexists** instead of being replaced — both mount and collide on the same 8
+  assets. Removing the original is now mandatory, not hygiene; `readme.txt` INSTALL step 1 says so.
+  (Mount order would currently favour `AllWeaponsUnlockable_P`, but that's incidental to sort order
+  and not something to rely on.)

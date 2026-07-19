@@ -4,7 +4,7 @@ All Weapons Unlockable — Fix (for The Forever Winter, build 24097213 / 0.9.3.9
 A compatibility rebuild of the "All Weapons Unlockable" mod (Nexus #110).
 
 WHAT THIS IS
-  A single pak (AllSkills_P.pak/.ucas/.utoc) — a drop-in replacement for the original mod's
+  A single pak (AllWeaponsUnlockable_P.pak/.ucas/.utoc) — a drop-in replacement for the original mod's
   pak. Same 8 overrides (the master weapon table + the 7 character skill-tree roots), with two
   corrections vs the original: the weapon table is rebased onto the CURRENT game build, and
   ScavGirl's skill tree no longer grants stray carry-capacity perks.
@@ -25,14 +25,16 @@ WHAT CHANGED vs the original mod
   minus the stale-table revert and minus ScavGirl's accidental carry perks.
 
 INSTALL
-  1. Remove the original mod's files (the old AllSkills_P.pak/.ucas/.utoc).
-  2. Copy AllSkills_P.pak, AllSkills_P.ucas, AllSkills_P.utoc into:
+  1. Delete the original mod's files (AllSkills_P.pak/.ucas/.utoc). REQUIRED, not optional:
+     this rebuild ships under a different filename, so it no longer overwrites the original.
+     Leave both in place and both load and fight over the same 8 assets.
+  2. Copy AllWeaponsUnlockable_P.pak, AllWeaponsUnlockable_P.ucas, AllWeaponsUnlockable_P.utoc into:
        ...\The Forever Winter\Windows\ForeverWinter\Content\Paks\Mods\
      (create the "Mods" folder if it doesn't exist; that's where pak mods go.)
   3. Launch. No UE4SS / framework dependency — this is a plain pak mod.
 
 UNINSTALL
-  Delete the three AllSkills_P files.
+  Delete the three AllWeaponsUnlockable_P files.
 
 NOTES
   - Built and verified against game build 24097213 (0.9.3.9.2). A future patch that changes the
