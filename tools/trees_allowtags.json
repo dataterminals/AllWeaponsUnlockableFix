@@ -1,0 +1,450 @@
+{
+ "RFL01": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SHG01": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "GRL01": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Shaman"
+ ],
+ "HRF01": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Shaman"
+ ],
+ "RFL12": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "RFL15": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "RFL01A_Surplus": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SHG02_Surplus": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "LMG03": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Shaman"
+ ],
+ "LMG04": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Shaman"
+ ],
+ "RFL16": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SHG03": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SMG03": [
+  "Pawn.Player.Girl",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "RFL19": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "RFL01B": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SMG05": [
+  "Pawn.Player.Girl",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "PST03": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan"
+ ],
+ "LMG01": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Shaman"
+ ],
+ "PST01": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan"
+ ],
+ "PST05": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan"
+ ],
+ "HRF02": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Shaman"
+ ],
+ "PST02": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan"
+ ],
+ "PST04": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan"
+ ],
+ "PST06": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan"
+ ],
+ "PST07": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan"
+ ],
+ "HRF03": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Shaman"
+ ],
+ "HRF04": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Shaman"
+ ],
+ "SHG04": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SHG05": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SMG06": [
+  "Pawn.Player.Girl",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "RFL30": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "RFL29": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SMG07": [
+  "Pawn.Player.Girl",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SMG02": [
+  "Pawn.Player.Girl",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "RFL20": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "GRL02": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Shaman"
+ ],
+ "HMG01": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Shaman"
+ ],
+ "SMG08": [
+  "Pawn.Player.Girl",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SMG01": [
+  "Pawn.Player.Girl",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SMG04": [
+  "Pawn.Player.Girl",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "PST10": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan"
+ ],
+ "LMG02": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Shaman"
+ ],
+ "RFL23": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "RFL02": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SMG09": [
+  "Pawn.Player.Girl",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "SHG06": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "PST08": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.BagMan"
+ ],
+ "RFL10": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "LMG06": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Shaman"
+ ],
+ "RFL05": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "GRL00": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.Shaman"
+ ],
+ "CRW03": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "HRF05": [
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.OldMan",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.Girl",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Shaman"
+ ],
+ "RFL01_Red": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "RFL01_Blue": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ],
+ "RFL01_Green": [
+  "Pawn.Player.Shaman",
+  "Pawn.Player.MaskMan",
+  "Pawn.Player.Gunhead",
+  "Pawn.Player.Girl",
+  "Pawn.Player.BagMan",
+  "Pawn.Player.OldMan"
+ ]
+}

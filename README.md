@@ -1,4 +1,4 @@
-# All Weapons Unlockable — Fix
+# All Weapons Unlockable — Fix (+ Trees variant)
 
 A compatibility review/repair of the community mod **All Weapons Unlockable** for
 *The Forever Winter* (Nexus mod [#110](https://www.nexusmods.com/theforeverwinter/mods/110)),
@@ -14,6 +14,17 @@ targeting the current game build.
 > Note: static analysis found the **original mod already works** on the current build (no crash;
 > skill grafts resolve). This rebuild is a correctness/future-proofing pass — it stops the mod's
 > whole-table `WeaponsDetailsData` override from reverting the live weapon table to April.
+
+## Two builds
+
+| Build | What it does | Get it |
+|---|---|---|
+| **Fix** | Faithful repair of the original #110 mod — weapons become available across characters. | [`dist/AllWeaponsUnlockableFix/`](dist/AllWeaponsUnlockableFix) |
+| **Trees** | Redesign: the same access, but **earned in the skill tree**. Each character gets a purchasable `<CLASS> training` node (2,000 XP) for every class they're locked out of, with the game's own Expert v1–v4 accuracy chain hanging beneath it. | [`dist/AllWeaponsUnlockableTrees/`](dist/AllWeaponsUnlockableTrees) |
+
+Install **one**, not both — they override the same assets. Trees is built from scratch off the
+current game files, ships only the 6 assets it changes, and carries none of the original mod's
+baggage. See [`docs/trees-notes.md`](docs/trees-notes.md).
 
 ## What the mod does
 

@@ -270,3 +270,78 @@ step 6. `_P` retained — it's UE's *patch* suffix and is what mounts the overri
   assets. Removing the original is now mandatory, not hygiene; `readme.txt` INSTALL step 1 says so.
   (Mount order would currently favour `AllWeaponsUnlockable_P`, but that's incidental to sort order
   and not something to rely on.)
+
+---
+
+## 2026-07-20 — Session 3: the TREES variant (skill-tree redesign)
+
+**Goal (user):** a *secondary* version of AWU where the normally-locked weapon types are added to
+each character's skill tree, and buying into that tree is how the class gets unlocked — "add those
+expert skills, all of them, into her tree."
+
+### Correction to the premise: Expert v1 doesn't unlock anything
+`SD_Skill_Global_<CLASS>_Expert_v1` grants `PlayerSkill.Global.<CLASS>Expert.v1` and a **+5%
+accuracy** GE. The unlock lives on a **separate head node** the game already ships:
+`SD_Skill_<Char>_<CLASS>_ALLOWUSE` ("HRF training" / "Allow use of HRF"), whose SkillTag *is*
+`PlayerSkill.Global.<CLASS>.AllowUse` and whose **child** is Expert_v1. So the user's intended shape
+is exactly the game's own idiom, with the unlock one step above v1. Confirmed with the user; built
+that way (zero new assets, dev-intended pricing, labels players already recognise).
+
+Devs keep branch cost constant: 5 price points (2000/6500/14000/22500/34500). With a training head
+the chain stops at v4; without one it runs v1→v5. SMG/HMG training start at 14000 (late unlocks).
+
+### The data lined up almost perfectly
+`GE_Skill_Global_<CLASS>_ALLOWUSE` exists for **exactly** GRL/HMG/HRF/LMG/SMG — precisely the five
+classes that are ever locked. PST/RFL have no ALLOWUSE asset anywhere and are allowed to (nearly)
+everyone; SHG/GRL00 need no tag. So the whole design is reachable by grafting **existing** nodes —
+no `FWSkillDefinition`/`GameplayEffect` authoring. Only gap: **BagMan + pistols**, which rests on the
+`AllowTags` widening alone (what #110 did too; every other character uses PST with no PST node, so
+`PST.AllowUse` is evidently a universal default).
+
+Character prefixes in these node names are **cosmetic** — all apply the *Global* GE and grant the
+*Global* tag. Vanilla already shares `SD_Skill_Global_SMG_Expert_v1` across Gunhead/ScavGirl/Shaman,
+so reusing one node in several trees is the base game's own pattern.
+
+### Built (`tools/build_trees.sh`) — from CURRENT vanilla, inheriting nothing from #110
+Ships **6** assets (only what changes): 5 roots + the 56-row table. **Gunhead's root is not shipped**
+— he already has all 8 Expert lines, and an unmodified override is the exact future-patch footgun
+Session 1 removed. Grafts: BagMan +SMG; MaskMan +HMG; OldMan +GRL/SMG/LMG/HMG;
+ScavGirl +GRL/HRF/LMG/HMG; Shaman +GRL/HRF/LMG/HMG. Table: 31 rows widened so all 6 characters are
+eligible for everything.
+
+New tool mode **`skillpatch add`** — adding a child needs **import-table** entries (a skill the root
+never referenced has none), so it synthesises the cooker's pair (Package import holding the `/Game`
+path + `FWSkillDefinition` import under it), laid out cooker-style (objects first, outers after).
+
+### The trap that ate most of the session: a bad import is nearly invisible
+A graft whose package path is off by one character produces **no error**: the asset is structurally
+valid, `to-zen` silently emits `/Engine/UnknownPackage.UnknownExport`, and **`retoc verify` still
+says "verified"**. The only symptom is a `null` in `ChildSkills`, visible only by decoding the
+finished pak. Hit it twice:
+1. **Git Bash argv conversion** — MSYS rewrote a bare `/Game/...` into `C:/Program Files/Git/Game/...`.
+2. **CRLF plan file** — Python's `print()` on Windows emits `\r\n`; the shell's `read` strips only the
+   `\n`, leaving a stray `\r` on the **last field of every line**. That corrupts exactly one graft per
+   asset, which reads like an off-by-one deep in retoc rather than a quoting bug — cost a long detour
+   through import layout, name-map and tail-guard theories, and a wrong-turn rebuild sourcing roots
+   from the #110 mod, before the real cause showed up in a `patch`-mode name that wouldn't match.
+
+Mitigations: `MSYS2_ARG_CONV_EXCL='*'` in the build, LF forced in `trees_plan.py`, `skillpatch add`
+rejects any spec that isn't `<Name>=</Game/...>` with no whitespace, and the build's **final step
+decodes the shipped pak and asserts on contents** (`tools/verify_trees.py`) instead of trusting
+`retoc verify`.
+
+### Verified (no game launch) — decoded the shipped pak in a full mount, ALL CHECKS PASSED
+- each root gained **exactly** the intended training nodes, dropped no native skill,
+  **0 null children**, **0 dangling** refs
+- table = **56 rows**, `RFL01_Blue/Green/Red` intact, **0** non-`AllowTags` field changes,
+  exactly **31** rows widened, every row equippable by all 6 characters
+- Gunhead's root not overridden
+
+**Delivered:** `dist/AllWeaponsUnlockableTrees/` + `.zip`, `docs/trees-notes.md`, README table.
+
+### Status
+- [x] Design + user check-in (unlock lands on the training node, all characters).
+- [x] `skillpatch add`; graft manifest; AllowTags widening; build script; static verification.
+- [ ] **In-game test of the Trees pak** — the new branches appear on each character, buying
+      `<CLASS> training` unlocks that class, and nothing else about the trees changed.
+- [ ] (optional) confirm original-author permission before any public redistribution.

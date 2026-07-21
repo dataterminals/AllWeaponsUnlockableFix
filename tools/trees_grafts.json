@@ -1,0 +1,60 @@
+{
+  "_comment": [
+    "AllWeaponsUnlockable TREES variant — which weapon-ALLOWUSE 'training' nodes to graft into",
+    "each character's EarlyAccess root.",
+    "",
+    "The base game's own idiom for a gated weapon class is a two-part branch:",
+    "  SD_Skill_<Char>_<CLASS>_ALLOWUSE  ('<CLASS> training', grants PlayerSkill.Global.<CLASS>.AllowUse)",
+    "    -> SD_Skill_<Char>_<CLASS>_Expert_v1 -> v2 -> v3 -> v4   (+5% accuracy per tier)",
+    "Grafting the head node therefore drags the whole Expert chain in as descendants: buying the",
+    "2000-XP training node unlocks the class, and the accuracy tiers become the upgrade path.",
+    "",
+    "Only GRL/HMG/HRF/LMG/SMG are ever locked, and each has exactly one ALLOWUSE asset in the base",
+    "game — so no new GameplayEffect or FWSkillDefinition assets need authoring. PST and RFL are",
+    "granted to every character by default (no ALLOWUSE asset exists for either) and SHG/GRL00 need",
+    "no tag at all, so those classes are handled purely by the AllowTags widening in",
+    "trees_allowtags.json.",
+    "",
+    "Reusing one node asset across several trees is the BASE GAME's own pattern — vanilla shares",
+    "SD_Skill_Global_SMG_Expert_v1 between Gunhead, ScavGirl and Shaman — so it is not a new risk.",
+    "",
+    "'roots' lists only the classes a character is NOT already able to reach: MaskMan already ships",
+    "GRL/HRF/LMG training nodes and BagMan already ships GRL, so they need less. Gunhead has all 8",
+    "Expert lines natively and is a no-op — his root is therefore NOT shipped at all.",
+    "",
+    "Everything is built from the CURRENT vanilla assets — this variant inherits nothing from the",
+    "#110 mod, so there is no stale table to revert and none of the author's stray carry grafts to",
+    "strip. The grafts below are the whole of the skill-tree change."
+  ],
+
+  "nodes": {
+    "GRL": {
+      "name": "SD_Skill_MaskMan_GRL_ALLOWUSE",
+      "path": "/Game/FW/Player/Skills/ActiveCharacters/MaskMan/SkillData/Weapon_GRL_Expert/SD_Skill_MaskMan_GRL_ALLOWUSE"
+    },
+    "HRF": {
+      "name": "SD_Skill_MaskMan_HRF_ALLOWUSE",
+      "path": "/Game/FW/Player/Skills/ActiveCharacters/MaskMan/SkillData/Weapon_HRF_Expert/SD_Skill_MaskMan_HRF_ALLOWUSE"
+    },
+    "LMG": {
+      "name": "SD_Skill_MaskMan_LMG_ALLOWUSE",
+      "path": "/Game/FW/Player/Skills/ActiveCharacters/MaskMan/SkillData/Weapon_LMG_Expert/SD_Skill_MaskMan_LMG_ALLOWUSE"
+    },
+    "HMG": {
+      "name": "SD_Skill_BagMan_HMG_ALLOWUSE",
+      "path": "/Game/FW/Player/Skills/ActiveCharacters/BagMan/SkillData/BagMan_Weapon_HMG/SD_Skill_BagMan_HMG_ALLOWUSE"
+    },
+    "SMG": {
+      "name": "SD_Skill_Shaman_SMG_ALLOWUSE",
+      "path": "/Game/FW/Player/Skills/ActiveCharacters/Shaman/SkillData/Shaman_Weapon_SMG/SD_Skill_Shaman_SMG_ALLOWUSE"
+    }
+  },
+
+  "roots": {
+    "SD_Skill_EarlyAccess_BagMan_Root": ["SMG"],
+    "SD_Skill_EarlyAccess_MaskMan_Root": ["HMG"],
+    "SD_Skill_EarlyAccess_OldMan_Root": ["GRL", "SMG", "LMG", "HMG"],
+    "SD_Skill_EarlyAccess_ScavGirl_ROOT": ["GRL", "HRF", "LMG", "HMG"],
+    "SD_Skill_EarlyAccess_Shaman_Root": ["GRL", "HRF", "LMG", "HMG"]
+  }
+}
