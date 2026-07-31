@@ -8,7 +8,8 @@ Checks:
   2. every ChildSkills reference (ours and inherited) still resolves in the live build  -> 0 dangling
   3. no NULL children — a mangled import path still writes a valid asset that `retoc verify`
      accepts, and only shows up here, as a null ChildSkills entry
-  4. the weapon table is still 56 rows and differs from base ONLY in AllowTags, only as intended
+  4. the weapon table is still 53 rows and differs from base ONLY in AllowTags, only as intended
+     (53 since build 24479102 — it deleted the RFL01_Blue/Green/Red dev-test rows)
 
     python tools/verify_trees.py <dumptree-dir>
 """
@@ -155,10 +156,14 @@ for f in tcands:
 if ours is None:
     check(False, "no patched WeaponsDetailsData found in the pak")
 else:
-    check(len(ours) == 56, f"56 rows (got {len(ours)})")
+    # Build 24479102 deleted RFL01_Blue/Green/Red (orphan dev-test rows) along with the
+    # DA_WPN_RFL01_v2_VariantA/B/C assets they pointed at, taking the table 56 -> 53. The
+    # old build asserted those three were PRESERVED; asserting the opposite now, so a future
+    # base that re-adds them is caught rather than silently shipped.
+    check(len(ours) == 53, f"53 rows (got {len(ours)})")
     check(set(ours) == set(base), "row set identical to base (nothing added or dropped)")
     for rn in ("RFL01_Blue", "RFL01_Green", "RFL01_Red"):
-        check(rn in ours, f"{rn} preserved")
+        check(rn not in ours, f"{rn} absent (deleted upstream in 24479102)")
 
     tag_changed, other_changed = [], []
     for rn, row in ours.items():

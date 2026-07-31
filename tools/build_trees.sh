@@ -71,7 +71,10 @@ while IFS=$'\t' read -r asset specs; do
 done < "$PLAN"
 rm -f "$PLAN"
 
-echo "[4/5] widen AllowTags on the 56-row vanilla table (tablepatch)"
+# Row count is deliberately not hardcoded here — build 24479102 took the table 56 -> 53 by
+# deleting the RFL01_Blue/Green/Red dev-test rows. tablepatch reports what it actually saw,
+# and verify_trees.py asserts the exact expected count.
+echo "[4/5] widen AllowTags on the current vanilla table (tablepatch)"
 dotnet run -c Release --no-build --project "$REPO/tools/tablepatch/tablepatch.csproj" -- patch \
   "$LEGBASE/$TABLE.uasset" "$USMAP" "$ALLOWTAGS" "$BUILD/$TABLE.uasset" | tail -1
 

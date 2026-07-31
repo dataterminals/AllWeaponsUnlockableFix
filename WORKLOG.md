@@ -345,3 +345,59 @@ decodes the shipped pak and asserts on contents** (`tools/verify_trees.py`) inst
 - [ ] **In-game test of the Trees pak** — the new branches appear on each character, buying
       `<CLASS> training` unlocks that class, and nothing else about the trees changed.
 - [ ] (optional) confirm original-author permission before any public redistribution.
+
+## 2026-07-30 — Session 4: rebase onto build 24479102 (table 56 -> 53)
+
+Game build `24097213` -> `24479102` (weapons-systems overhaul). Full patch analysis lives in
+`tfw-update-ops`; what mattered here is one thing.
+
+### What the patch did to us
+
+`WeaponsDetailsData` went **56 -> 53 rows**. The three deleted rows are
+`RFL01_Red / RFL01_Blue / RFL01_Green` — the orphan dev-test rows Session 1 went to some trouble
+to *preserve*. The devs removed them along with the `DA_WPN_RFL01_v2_VariantA/B/C` assets they
+pointed at. `DT_TagToRowHandle` lost the same three (1176 -> 1173).
+
+So Session 1's conclusion inverted: preserving those rows was correct against a base that had
+them, and is wrong against a base that does not. `trees_allowtags.json` still listed all three, so
+the shipped pak was overriding a 53-row base with a 56-row table — **re-adding rows the devs had
+deleted**, and worse, rows whose referenced assets (`VT_Placeholder_Blue` among them) are now
+also gone. Live risk was low (nothing references those rows — Session 1 checked
+`BP_PlayerLoadout`, `BP_CustomRigLoadouts`, `DT_GachaLootTable`), but "orphan rows" had become
+"orphan rows with dangling asset pointers".
+
+Everything else survived: all 6 `EarlyAccess_*_Root` skill trees, `WeaponPartStatsData`,
+`ItemDetailsData`. `mod_allowtags.json` (the non-Trees variant) never referenced the cut rows.
+
+### Changes
+
+- `tools/trees_allowtags.json` — dropped the 3 `RFL01_*` entries (**56 -> 53** rownames).
+- `tools/verify_trees.py` — `len(ours) == 53`; and rather than deleting the `RFL01_*` check,
+  **inverted** it to assert those rows are *absent*, so a future base that re-adds them is caught
+  instead of silently shipped. Docstring updated.
+- `tools/build_trees.sh` — stopped hardcoding the row count in the step-4 echo.
+- `docs/trees-notes.md` — verification section updated, with the reason recorded inline.
+- Regenerated `work/decode-out/` (base dumps + filelist). **These were stale from 07-09** and
+  nothing in `tools/` regenerates them — the verifier would have compared against the old 56-row
+  base and been wrong in both directions.
+
+`31 rows widened` is **unchanged**, which is not obvious: the three cut rows already carried all
+six pawn tags in vanilla, so they were never in the widened set. Computed against the fresh base
+rather than assumed — an assumed 28 would have failed the build for the wrong reason.
+
+### Verified — ALL CHECKS PASSED
+
+Rebuilt via `tools/build_trees.sh`; `retoc verify` ok, then full-mount decode + `verify_trees.py`:
+
+- all 5 grafted roots present, each gained exactly its intended training nodes, dropped no native
+  skill, **0 null children**, **0 dangling refs**
+- table = **53 rows**, `RFL01_Blue/Green/Red` **absent**, row set identical to base,
+  **0** non-`AllowTags` field changes, exactly **31** widened, every row equippable by all 6
+- Gunhead's root still not overridden
+
+**Delivered:** `dist/AllWeaponsUnlockableTrees/` + `.zip` (ucas 81372 -> 79239 B, the 3 rows).
+
+### Status
+- [x] Rebase onto the 24479102 base; verifier updated and passing.
+- [ ] **Deploy to MO2** — the store still holds the 07-20 pak; not overwritten from here.
+- [ ] **In-game test** — still the standing gap; static analysis cannot observe the skill UI.

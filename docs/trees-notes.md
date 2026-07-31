@@ -115,8 +115,15 @@ whitespace, and the build's final step decodes the shipped pak and asserts on it
 
 - each root gained **exactly** the intended training nodes and dropped none of its native skills
 - **0 null** children and **0 dangling** references across all roots
-- the weapon table is still **56 rows**, `RFL01_Blue/Green/Red` intact, **0** non-`AllowTags` field
+- the weapon table is **53 rows**, `RFL01_Blue/Green/Red` **absent**, **0** non-`AllowTags` field
   changes, exactly **31** rows widened, and every row equippable by all six characters
+
+  > Was 56 rows with those three intact, up to build `24097213`. Build **`24479102`** deleted
+  > `RFL01_Blue/Green/Red` — orphan dev-test rows — along with the
+  > `DA_WPN_RFL01_v2_VariantA/B/C` assets they pointed at. The verifier now asserts they are
+  > **absent**, so a future base that re-adds them is caught rather than silently shipped.
+  > The widened count is unchanged at 31: those three already carried all six pawn tags in
+  > vanilla, so they were never part of the widened set.
 
 Still outstanding: **an in-game test.** Static analysis can't observe the skill UI or the unlock
 logic — the same blind spot that let the original mod's ScavGirl carry-perk bug through.

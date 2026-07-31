@@ -422,29 +422,5 @@
   "Pawn.Player.Girl",
   "Pawn.Player.MaskMan",
   "Pawn.Player.Shaman"
- ],
- "RFL01_Red": [
-  "Pawn.Player.Shaman",
-  "Pawn.Player.MaskMan",
-  "Pawn.Player.Gunhead",
-  "Pawn.Player.Girl",
-  "Pawn.Player.BagMan",
-  "Pawn.Player.OldMan"
- ],
- "RFL01_Blue": [
-  "Pawn.Player.Shaman",
-  "Pawn.Player.MaskMan",
-  "Pawn.Player.Gunhead",
-  "Pawn.Player.Girl",
-  "Pawn.Player.BagMan",
-  "Pawn.Player.OldMan"
- ],
- "RFL01_Green": [
-  "Pawn.Player.Shaman",
-  "Pawn.Player.MaskMan",
-  "Pawn.Player.Gunhead",
-  "Pawn.Player.Girl",
-  "Pawn.Player.BagMan",
-  "Pawn.Player.OldMan"
  ]
 }
