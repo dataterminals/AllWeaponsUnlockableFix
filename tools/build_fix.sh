@@ -41,11 +41,14 @@ echo "[2/6] to-legacy the 6 skill roots from the mod (mod wins; imports resolve 
 rm -rf "$LEGSK"; mkdir -p "$LEGSK"
 for k in $SKILLS; do "$RETOC" -a "$AES" to-legacy --version UE5_4 -f "$k" "$STAGE" "$LEGSK" >/dev/null 2>&1; done
 
-echo "[3/6] to-legacy the CURRENT base WeaponsDetailsData (56 rows, to patch)"
+# Row count deliberately not asserted here: build 24479102 took the base 56 -> 53 by deleting
+# RFL01_Blue/Green/Red. Re-pulling the CURRENT base each build is also what repairs the row
+# DataAsset pointers, which that patch renamed DA_WPN_<code>_v2 -> DA_WPN_PLAYER_<code>.
+echo "[3/6] to-legacy the CURRENT base WeaponsDetailsData (to patch)"
 rm -rf "$LEGBASE"; mkdir -p "$LEGBASE"
 "$RETOC" -a "$AES" to-legacy --version UE5_4 -f "WeaponsDetailsData" "$GAME_PAKS" "$LEGBASE" >/dev/null 2>&1
 
-echo "[4/6] patch: apply the mod's 18 AllowTags edits onto the 56-row base table (UAssetAPI)"
+echo "[4/6] patch: apply the mod's 18 AllowTags edits onto the current base table (UAssetAPI)"
 rm -rf "$LEGFIX"; mkdir -p "$LEGFIX/ForeverWinter/Content/Blueprints/Data"
 dotnet build -c Release -v q --nologo "$REPO/tools/tablepatch/tablepatch.csproj" >/dev/null 2>&1
 dotnet run -c Release --no-build --project "$REPO/tools/tablepatch/tablepatch.csproj" -- patch \

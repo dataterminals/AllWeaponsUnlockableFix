@@ -401,3 +401,73 @@ Rebuilt via `tools/build_trees.sh`; `retoc verify` ok, then full-mount decode + 
 - [x] Rebase onto the 24479102 base; verifier updated and passing.
 - [ ] **Deploy to MO2** — the store still holds the 07-20 pak; not overwritten from here.
 - [ ] **In-game test** — still the standing gap; static analysis cannot observe the skill UI.
+
+## 2026-07-30 — Session 4 (cont.): the real break — stale `DataAsset` pointers
+
+Nexus user `disxmfk` reported the gun customization UI not working with the Trees variant after
+the update. **They were right, and the cause is bigger than the row-count fix above.**
+
+### What actually breaks
+
+Every `WeaponsDetailsData` row carries a `DataAsset` soft-object pointer (`InventoryDangly[17]`)
+naming that weapon's definition asset. Build `24479102` renamed **all** of them:
+
+```
+DA_WPN_RFL01_v2  ->  DA_WPN_PLAYER_RFL01      (and so on, every weapon)
+```
+
+Both variants' shipped paks were built pre-patch, so every row still pins the `_v2` name — and
+because the mod *overrides* the table, the game reads our dead pointers instead of the patched
+ones. Measured by decoding each pak in a full game mount against the patched build:
+
+| pak | rows | dangling `DataAsset` |
+|---|---|---|
+| deployed Trees (07-20) | 56 | **56 / 56** |
+| regular (07-19) | 56 | **56 / 56** |
+| patched vanilla base | 53 | 0 |
+| rebuilt Trees (07-30) | 53 | **0** |
+| rebuilt regular (07-30) | 53 | **0** |
+
+So *every weapon in the game* lost its definition pointer for anyone running either mod. Both are
+now rebuilt and both verify clean.
+
+### Correction to the entry above
+
+That entry framed this session as "drop 3 rows, update the verifier", and judged the live risk low
+because the three deleted `RFL01_*` rows are orphans nothing references. The orphan analysis was
+correct and **it was the wrong variable** — the damage is the **53 shared rows**, not the 3 extra
+ones. The rebuild fixes it, but for a reason not stated at the time: `retoc to-legacy` re-pulls the
+**current** base rows, which carry the corrected `DA_WPN_PLAYER_*` pointers. Dropping the 3 rows
+was needed for the verifier; refreshing the pointers is what users will actually notice.
+
+### Not a contradiction
+
+Nexus user `Akelaphobia`, same day, on the regular variant: *"Still works with today's update,
+surprisingly."* They were equipping weapons and using the skill tree — both genuinely fine. The
+break is on the parts/customization screen. Two users, two surfaces, both reports accurate.
+
+### Ruled out, with evidence
+
+- **usmap / schema drift** — `InventoryDangly` is byte-identical across the old and new usmaps
+  (all 27 properties, same order, same types). Our table is not structurally stale.
+- **`LevelPartUnlockTable`** — 0 dangling in both mod and base; identical on all 53 shared rows.
+  The `DT_*_WeaponPartUnlocks` tables survived.
+- **The deleted `DA_WPN_*_BaseTuning_WeaponParts_Curves` tree** — deleted game-wide, but neither
+  variant ships them.
+
+`DataAsset` was the **only** non-`AllowTags` field differing from base — on every row.
+
+### Gap this exposed
+
+`build_fix.sh` (regular) ends at `retoc verify`, which is a **container** check — it would never
+have caught this, and did not. `build_trees.sh` runs `verify_trees.py` over a real decode, which
+is why Trees has content assertions at all. **Neither verifier currently checks that soft-object
+pointers resolve against the live build.** Adding a dangling-reference check over `DataAsset` /
+`Icon` / `LevelPartUnlockTable` would have caught this class of break automatically, and should
+be the next change to both.
+
+### Status
+- [x] Both variants rebuilt against the 24479102 base; 0 dangling `DataAsset` in each.
+- [ ] **Deploy + release.** MO2 still holds the 07-20 Trees pak; Nexus still serves both old paks.
+- [ ] Add a soft-object dangling-reference check to the verifiers.
+- [ ] In-game test.
