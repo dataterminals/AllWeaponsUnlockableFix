@@ -1,0 +1,61 @@
+MIT License
+
+Copyright (c) 2026 dataterminals
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+================================================================================
+SCOPE -- WHAT THE LICENCE ABOVE DOES AND DOES NOT COVER
+================================================================================
+
+The MIT grant above applies to the ORIGINAL WORK IN THIS REPOSITORY ONLY: the
+build scripts, the `skillpatch` and `tablepatch` tools, `verify_softrefs.py`,
+`verify_trees.py`, `trees_plan.py`, the graft/AllowTags manifests authored here,
+and the documentation.
+
+It does NOT grant any right in the following, none of which are this project's
+to license:
+
+1. GAME ASSETS. Every asset in the built paks under `dist/` is a modified
+   asset of "The Forever Winter", extracted from the game's own containers and
+   repacked. Those remain the property of Fun Dog Studios and are governed by
+   the game's EULA and the Nexus Mods rules for that game -- not by this file.
+
+2. THE ORIGINAL MOD. "All Weapons Unlockable" (Nexus mod #110) is the work of
+   its author. The `AllWeaponsUnlockableFix` build ships six skill-tree root
+   assets converted out of that author's pak, plus their AllowTags edits
+   vendored as `tools/mod_allowtags.json`. Redistribution of that build is
+   subject to the permissions the #110 author sets on their own mod page.
+   Anything under `upstream/` is likewise theirs and is reference material only.
+
+   The `AllWeaponsUnlockableTrees` build is built from current vanilla assets
+   and inherits no content from #110; it borrows the concept only.
+
+3. VENDORED THIRD-PARTY BINARIES AND THEIR TERMS. In particular `retoc`
+   (`tools/retoc/`), which carries its own licence at `tools/retoc/LICENSE`,
+   and `oodle-data-shared.dll`, which is redistributable only under whatever
+   terms attach to it. Both are gitignored as binaries; their terms still apply.
+
+In short: the tooling and the research are freely reusable. The paks are not
+this project's to relicense, and the regular Fix additionally depends on the
+#110 author's permission.
+
+See CREDITS.md for the full provenance record, including which facts about the
+original mod's permissions remain unverified.
