@@ -1,19 +1,30 @@
-All Weapons Unlockable — Fix (for The Forever Winter, build 24097213 / 0.9.3.9.2)
+All Weapons Unlockable - Fix (for The Forever Winter, build 24479102)
 ================================================================================
 
 A compatibility rebuild of the "All Weapons Unlockable" mod (Nexus #110).
 
 WHAT THIS IS
-  A single pak (AllWeaponsUnlockable_P.pak/.ucas/.utoc) — a drop-in replacement for the original mod's
-  pak. Same 8 overrides (the master weapon table + the 7 character skill-tree roots), with two
-  corrections vs the original: the weapon table is rebased onto the CURRENT game build, and
-  ScavGirl's skill tree no longer grants stray carry-capacity perks.
+  A single pak (AllWeaponsUnlockableFix_P.pak/.ucas/.utoc) - a drop-in replacement for the
+  original mod's pak. Same 8 overrides (the master weapon table + the 7 character skill-tree
+  roots), rebuilt against the current game build.
+
+UPDATED FOR THE JULY 2026 WEAPONS PATCH (build 24479102)
+  That patch renamed every weapon's underlying data asset. Any build of this mod made before it
+  still pointed at the old names, and because the mod replaces the whole weapon table, the game
+  used those dead pointers instead of its own working ones. The visible symptom was the gun
+  customization screen not working properly. Equipping weapons and the skill trees still worked,
+  which is why not everyone noticed it.
+
+  This build is rebased onto the patched game, so every pointer resolves again. Nothing about
+  what the mod DOES has changed - same weapon unlocks, same character access.
+
+  If you are on the July 2026 update, you want this build.
 
 WHAT CHANGED vs the original mod
-  1. Weapon table (WeaponsDetailsData). The original overrode the whole table with a stale
-     (April) 53-row copy, deleting the 3 rows the game added since (RFL01_Blue/Green/Red). This
-     rebuild ships the current 56-row table with the mod's character-access edits re-applied on
-     top, so nothing is deleted or reverted (and it's future-proof against later patches).
+  1. Weapon table (WeaponsDetailsData). The original replaced the whole table with a frozen
+     copy, which reverted the live table to an older state. This rebuild re-pulls the CURRENT
+     table on every build and re-applies the mod's 18 character-access edits on top, so nothing
+     is reverted and it survives future patches far better.
   2. ScavGirl skill tree. The original accidentally grafted two carry-capacity lines onto
      ScavGirl on top of the intended weapon unlocks: a duplicate "Equipment Runner" rig chain
      (Pack Mule / Gunrunner / Heavy Container rigs) and Shaman's "Carry Capacity" line. That
@@ -24,19 +35,33 @@ WHAT CHANGED vs the original mod
   Net effect: same as the original mod (all weapons unlockable / usable across characters),
   minus the stale-table revert and minus ScavGirl's accidental carry perks.
 
+  Note: build 24479102 also removed three unused developer test entries from the weapon table
+  (RFL01_Red / RFL01_Blue / RFL01_Green - placeholder "blue AK" style rows). Nothing in the game
+  referenced them and nothing is lost; the table is simply 53 rows now instead of 56.
+
 INSTALL
-  1. Delete the original mod's files (AllSkills_P.pak/.ucas/.utoc). REQUIRED, not optional:
-     this rebuild ships under a different filename, so it no longer overwrites the original.
-     Leave both in place and both load and fight over the same 8 assets.
-  2. Copy AllWeaponsUnlockable_P.pak, AllWeaponsUnlockable_P.ucas, AllWeaponsUnlockable_P.utoc into:
+  1. Delete any older copy of this mod first. REQUIRED, not optional - older builds shipped as
+     AllWeaponsUnlockable_P.* and the original mod ships as AllSkills_P.*, so the new files will
+     NOT overwrite them. Leave any of them in place and they all load and fight over the same 8
+     assets. Remove:
+       - AllSkills_P.pak/.ucas/.utoc             (the original Nexus #110 mod)
+       - AllWeaponsUnlockable_P.pak/.ucas/.utoc  (any earlier build of this fix)
+     Also remove the Trees variant (AllWeaponsUnlockableTrees_P.*) if you have it - pick one.
+  2. Copy AllWeaponsUnlockableFix_P.pak, AllWeaponsUnlockableFix_P.ucas,
+     AllWeaponsUnlockableFix_P.utoc into:
        ...\The Forever Winter\Windows\ForeverWinter\Content\Paks\Mods\
      (create the "Mods" folder if it doesn't exist; that's where pak mods go.)
-  3. Launch. No UE4SS / framework dependency — this is a plain pak mod.
+  3. Launch. No UE4SS / framework dependency - this is a plain pak mod.
+
+  Mod Organizer 2 users: install the zip directly. The paks are already under Mods/ inside the
+  archive, so no data directory needs setting by hand.
 
 UNINSTALL
-  Delete the three AllWeaponsUnlockable_P files.
+  Delete the three AllWeaponsUnlockableFix_P files.
 
 NOTES
-  - Built and verified against game build 24097213 (0.9.3.9.2). A future patch that changes the
-    weapon table may warrant a rebuild.
+  - Built and verified against game build 24479102. Verification decodes the finished pak inside
+    a full game mount and asserts every asset reference it contains still resolves - the check
+    that would have caught the issue described above before release.
+  - A future patch that renames or restructures weapon assets will need another rebuild.
   - Original mod by its Nexus #110 author; this is a community compatibility rebuild.

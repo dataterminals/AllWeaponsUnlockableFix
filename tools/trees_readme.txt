@@ -44,7 +44,7 @@ HOW IT DIFFERS FROM "AllWeaponsUnlockableFix"
 
 INSTALL — manual
   1. Remove any other "All Weapons Unlockable" pak first (AllSkills_P.* or
-     AllWeaponsUnlockable_P.*). REQUIRED — they override the same assets.
+     AllWeaponsUnlockableFix_P.*). REQUIRED — they override the same assets.
   2. Extract this zip into:
        ...\The Forever Winter\Windows\ForeverWinter\Content\Paks\
      The zip already contains the "Mods" folder, so the three pak files land in

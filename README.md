@@ -30,7 +30,7 @@ baggage. See [`docs/trees-notes.md`](docs/trees-notes.md).
 
 "All Weapons Unlockable" is a **pure pak mod** (no UE4SS / TFWWorkbench dependency) — the IoStore
 triple `AllSkills_P.pak/.ucas/.utoc` (this fix ships the same triple renamed
-`AllWeaponsUnlockable_P.*`). It overrides **8 base assets** to make every weapon reachable
+`AllWeaponsUnlockableFix_P.*`). It overrides **8 base assets** to make every weapon reachable
 on every character, two ways:
 
 - **Skill-tree roots** (7 assets, one per character): grafts weapon-**ALLOWUSE** skill nodes into
