@@ -471,3 +471,60 @@ be the next change to both.
 - [ ] **Deploy + release.** MO2 still holds the 07-20 Trees pak; Nexus still serves both old paks.
 - [ ] Add a soft-object dangling-reference check to the verifiers.
 - [ ] In-game test.
+
+## 2026-07-30 — Session 4 (cont.): `verify_softrefs.py` — catch the whole failure class
+
+The `DataAsset` break was found by a **user**, not by this repo's verification. Three layers all
+passed a pak in which every weapon row pointed at a deleted asset:
+
+- `retoc verify` — container only; structurally valid, so it verified.
+- `verify_trees.py` — asserted rows, AllowTags, ChildSkills. All correct. Wrong field.
+- `build_fix.sh` — had no content verification at all.
+
+The specific bug is fixed above. This closes the **class**.
+
+### What it does
+
+`tools/verify_softrefs.py` walks a decoded dump, collects every `AssetPathName` / `ObjectPath`
+reference at any depth, and asserts each resolves against a filelist of the live build. Skips
+native namespaces (`/Script/`, transient, temp). Accepts a basename match, so an asset that
+*moved* passes while an asset that is *gone* fails. Usable standalone or via `check_dump()`.
+
+It is deliberately field-agnostic. Asserting "`DataAsset` is correct" would fix only the bug we
+already know about; the generic form catches `Icon`, `LevelPartUnlockTable`, `DanglyClass`,
+`ActivateableAbility`, and anything a future patch renames that nobody has thought about yet.
+This is the signature failure mode of a pak mod after a patch — the mod pins a name, the devs
+rename the asset, the override silently points at nothing.
+
+### Proved against the actual defect
+
+| dump | result |
+|---|---|
+| the **broken** deployed pak (07-20) | **63 dangling** — rediscovered the defect unaided |
+| rebuilt regular pak | 0 dangling |
+| rebuilt Trees pak | 0 dangling |
+
+63, not 56: the 53 shared rows' `DataAsset` plus extra refs inside the three orphan `RFL01_*` rows
+(`VT_Placeholder_Blue`, the `RFL01_VariantB/C` classes) — all things the old base still had.
+
+### Wired into both builds as a gate
+
+- `build_trees.sh` — new step `[7/7]`, after `verify_trees.py`.
+- `build_fix.sh` — new step `[7/7]`; this script previously ended at `retoc verify`, so it now
+  decodes the shipped pak in a full game mount for the first time.
+
+Both **regenerate the base filelist from the live game on every run**. The old base dumps had gone
+stale on 07-09 and nothing regenerated them — a check measured against a stale expectation is
+worse than no check, and that is a big part of how this went unnoticed. `set -euo pipefail` means
+a dangling reference aborts the build before the pak is zipped or shipped.
+
+### Verified end-to-end
+
+Both builds re-run with the gate live: regular **399 references, 0 dangling**; Trees **383
+references, 0 dangling**, `ALL CHECKS PASSED` still green.
+
+### Status
+- [x] Class-level dangling-reference check, wired into both builds, proven against the real defect.
+- [ ] Port to the other pak mods (`UnkillablesRebalanceFix`, `HeavyRifleRebalanceFix`,
+      `TFWQuestGiverPortraitPatch`, CMSF) — the script is mod-agnostic, it just needs calling.
+- [ ] Nexus release. Users are still served the broken paks.

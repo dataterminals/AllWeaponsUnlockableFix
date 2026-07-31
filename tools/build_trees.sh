@@ -99,6 +99,17 @@ FW_OUT="$VOUT" FW_PAKS="$VSTAGE" FW_USMAP="$USMAP" \
   "$DECODER" dumptree "SD_Skill_EarlyAccess_,WeaponsDetailsData" shipped 2>&1 | tail -1
 python "$REPO/tools/verify_trees.py" "$VOUT/dumptree/shipped"
 
+# Dangling soft-object references. This is the class of break that shipped in 24479102: the pak
+# pinned DataAsset -> DA_WPN_<code>_v2 on every row, the devs renamed them all to
+# DA_WPN_PLAYER_<code>, and nothing here noticed — retoc verify only checks the container and
+# verify_trees.py only asserted rows/tags/children. A user found it. Now the build finds it.
+# The filelist is regenerated from the LIVE BASE on every run, so this can never pass against a
+# stale expectation (the exact way the old base dumps silently went out of date).
+echo "[7/7] verify every soft-object reference resolves in the live build"
+BASELIST="$REPO/work/decode-out/base-list"; mkdir -p "$BASELIST"
+FW_OUT="$BASELIST" FW_PAKS="$GAME_PAKS" FW_USMAP="$USMAP" "$DECODER" list >/dev/null 2>&1
+python "$REPO/tools/verify_softrefs.py" "$VOUT/dumptree/shipped" "$BASELIST/filelist.txt"
+
 # Shareable zip. The paks go under Mods/ inside the archive so it drops straight into
 # Content\Paks\ manually AND installs in Mod Organizer 2 without setting a data directory by hand.
 ZIPSTAGE="$REPO/work/trees-zip"

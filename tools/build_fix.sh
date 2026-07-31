@@ -62,8 +62,27 @@ cp -r "$LEGSK/ForeverWinter" "$BUILD/"
 cp "$LEGFIX/ForeverWinter/Content/Blueprints/Data/WeaponsDetailsData".{uasset,uexp} "$BUILD/ForeverWinter/Content/Blueprints/Data/"
 cp "$LEGSK/scriptobjects.bin" "$BUILD/"
 
-echo "[6/6] to-zen -> fixed pak + verify"
+echo "[6/7] to-zen -> fixed pak + container verify"
 mkdir -p "$OUT"
 "$RETOC" to-zen --version UE5_4 "$BUILD" "$OUT/AllWeaponsUnlockable_P.utoc" >/dev/null 2>&1
 "$RETOC" verify "$OUT/AllWeaponsUnlockable_P.utoc"
+
+# `retoc verify` checks the CONTAINER only. It happily "verified" the pak that shipped the
+# 24479102 break, where every WeaponsDetailsData row pinned DataAsset -> DA_WPN_<code>_v2 after
+# the devs renamed them all to DA_WPN_PLAYER_<code>. A user found that, not this script. So:
+# decode the shipped pak in a full game mount and assert every soft-object reference resolves.
+# The base filelist is regenerated from the LIVE game each run — a check measured against a
+# stale expectation is worse than no check.
+echo "[7/7] decode in a full mount + verify soft-object references"
+DECODER="${DECODER:-H:/Github Repositories/forever-winter-datamine/datamine/decoder/bin/Release/net10.0/fwextract.exe}"
+VSTAGE="$REPO/work/fix-verify-stage"; VOUT="$REPO/work/fix-verify"
+rm -rf "$VSTAGE" "$VOUT"; mkdir -p "$VSTAGE" "$VOUT"
+for f in "$GAME_PAKS"/*; do [ -f "$f" ] && ln "$f" "$VSTAGE/$(basename "$f")"; done
+for e in pak ucas utoc; do cp "$OUT/AllWeaponsUnlockable_P.$e" "$VSTAGE/zzz_Fix_P.$e"; done
+FW_OUT="$VOUT" FW_PAKS="$VSTAGE" FW_USMAP="$USMAP" \
+  "$DECODER" dumptree "SD_Skill_EarlyAccess_,WeaponsDetailsData" shipped 2>&1 | tail -1
+BASELIST="$REPO/work/decode-out/base-list"; mkdir -p "$BASELIST"
+FW_OUT="$BASELIST" FW_PAKS="$GAME_PAKS" FW_USMAP="$USMAP" "$DECODER" list >/dev/null 2>&1
+python "$REPO/tools/verify_softrefs.py" "$VOUT/dumptree/shipped" "$BASELIST/filelist.txt"
+
 echo "DONE -> $OUT"
