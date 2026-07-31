@@ -1,0 +1,25 @@
+{
+  "_comment": "The regular Fix's INTENDED graft set, per root: exactly Session 2's verified design (WORKLOG 2026-07-19). ScavGirl gets ONLY the 4 weapon ALLOWUSE grafts -- the upstream #110 pak also carries SD_Skill_Shaman_PackMule_v1 + SD_Skill_OldMan_RIG01_AllowUse on her root (the author's one-character copy-paste slip), and build_fix.sh must strip them on every rebuild. verify_grafts.py asserts shipped == current-base + exactly this, so a stray carry graft (or a dropped weapon graft, or a patch-added native node our override reverts) fails the build.",
+  "SD_Skill_EarlyAccess_ScavGirl_ROOT": [
+    "SD_Skill_MaskMan_HRF_ALLOWUSE",
+    "SD_Skill_MaskMan_GRL_ALLOWUSE",
+    "SD_Skill_MaskMan_LMG_ALLOWUSE",
+    "SD_Skill_BagMan_HMG_ALLOWUSE"
+  ],
+  "SD_Skill_EarlyAccess_Shaman_Root": [
+    "SD_Skill_MaskMan_HRF_ALLOWUSE",
+    "SD_Skill_MaskMan_GRL_ALLOWUSE",
+    "SD_Skill_MaskMan_LMG_ALLOWUSE",
+    "SD_Skill_BagMan_HMG_ALLOWUSE"
+  ],
+  "SD_Skill_EarlyAccess_OldMan_Root": [
+    "SD_Skill_MaskMan_GRL_ALLOWUSE",
+    "SD_Skill_MaskMan_LMG_ALLOWUSE",
+    "SD_Skill_BagMan_HMG_ALLOWUSE"
+  ],
+  "SD_Skill_EarlyAccess_MaskMan_Root": [
+    "SD_Skill_BagMan_HMG_ALLOWUSE"
+  ],
+  "SD_Skill_EarlyAccess_BagMan_Root": [],
+  "SD_Skill_EarlyAccess_Gunhead_Root": []
+}

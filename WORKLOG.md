@@ -590,3 +590,80 @@ Rebuilt under the new name: `retoc verify` ok, **399 references, 0 dangling**.
 - [ ] **Nexus upload** — users are still served the broken pre-patch paks.
 - [ ] Port `verify_softrefs.py` to the other pak mods.
 - [ ] In-game test.
+
+## 2026-07-31 — Session 5: the rebuild resurrected the Session-2 carry grafts
+
+Community reports that ScavgirlCarryPerks "may need an update to work with the newest version of
+AWU" prompted an interop check. The interop surface is `SD_Skill_EarlyAccess_ScavGirl_ROOT`
+(SCP's only asset; this mod's first). Decoding our rebuilt regular pak's copy found the real
+problem — **in our pak, not SCP's**:
+
+**The 07-30/31 rebuild shipped ScavGirl's root with 13 children again.** `SD_Skill_Shaman_PackMule_v1`
+and `SD_Skill_OldMan_RIG01_AllowUse` — the exact two stray carry grafts Session 2 removed as
+"bug, not a feature" — were back, along with the duplicate "Equip Runner" node they cause.
+
+### Why: the fix lived in the artifact, not the pipeline
+
+Session 2 built its correction "straight from our verified dist (no `upstream/` needed)" — a
+one-off manual pipeline. `build_fix.sh` itself kept pulling all skill roots from `upstream/`,
+carry grafts included. Session 4's patch-rebase was the first end-to-end `build_fix.sh` run since,
+so it faithfully resurrected the upstream defect. Every check passed because every check was
+*reference*-shaped: the carry grafts point at perfectly real assets. `verify_softrefs.py` is
+constitutionally blind to a semantic regression, exactly as Session 1 warned ("0 dangling checks
+references, not the gameplay semantics of a grafted node").
+
+Caught **before Nexus** — but only just: HANDOFF's "do this first" was pointing at this zip.
+The broken-but-verified pak was deployed to MO2 (disabled profile-wide, so nothing ran it).
+
+### Fix, in the pipeline this time
+
+- **`build_fix.sh` step 3 (new): strip the 2 carry grafts** from ScavGirl's root via
+  `skillpatch patch` on every build. Exits non-zero unless exactly both are removed.
+- **`tools/fix_expected_grafts.json` (new): the intended graft set per root** — Session 2's
+  verified design, vendored as data.
+- **`tools/verify_grafts.py` (new), wired into step 8:** asserts every shipped root's ChildSkills
+  == current base + exactly the manifest. Catches stray grafts (this regression), lost grafts, and
+  native children our frozen override would revert (the root analogue of the WeaponsDetailsData row
+  problem). Base roots are re-dumped from the live game in the same run, so the expectation cannot
+  go stale. Full-mount duplicate dumps from case-renamed dirs (`BagMan`/`Bagman`, `OldMan`/`Oldman`
+  — 24479102 case renames) are handled: one copy must match the design; extra copies may only be
+  the base's own alias.
+- **Negative-tested first:** against the regressed dump, `verify_grafts.py` failed naming exactly
+  the two strays and nothing else; the OldMan alias false-positive found in that run was fixed
+  before the tool was trusted.
+
+### Rebuilt + verified + redeployed
+
+`ChildSkills 13 -> 11`; table 53 rows / 18 AllowTags edits unchanged; 397 soft refs, 0 dangling;
+**all 6 roots match the intended design**; zip regenerated; MO2 redeployed hash-identical
+(regressed pak backed up to the session scratchpad).
+
+| artifact | inner `.ucas` | status |
+|---|---|---|
+| rebuilt regular (07-31 pm) | **110,000 B** | ✅ ship this |
+| regressed regular (07-31 am) | 110,008 B | ❌ carry grafts back — do not ship |
+| pre-patch regular | 112,133 B | ❌ stale table + dead DataAsset pointers |
+
+Eight bytes between good and regressed — check exactly, not approximately.
+
+**Trees is unaffected** (11 children, weapon grafts only — it never inherits upstream's roots).
+
+### Interop with ScavgirlCarryPerks (the report that started this)
+
+- SCP's Combined variants bundle the same 4 weapon ALLOWUSE grafts as our ScavGirl set + their
+  carry line — still design-compatible with both AWU variants.
+- With the regressed AWU, running either AWU variant alongside SCP-Combined meant *two different
+  mods* fighting over her root, one of them carrying the buggy wholesale carry chain (duplicate
+  Equip Runner). Plausibly the observed "SCP needs an update" — pending confirmation of where
+  those reports came from.
+- **Which pak wins the ROOT collision in-game is unresolved.** Both override the same FPackageId;
+  mount order was already flagged (Session 2) as "not something to rely on". A decoder-mount
+  experiment gave an order that contradicts the game's believed later-alphabetical rule, so the
+  decoder is not a model of the game here. → launch-session item: enable AWU regular +
+  SCP-Combined together and see whose ScavGirl tree renders.
+
+### Status
+- [x] Regression found, root-caused, fixed in the pipeline, rebuilt, redeployed.
+- [x] `verify_grafts.py` gates every future `build_fix.sh` run.
+- [ ] Nexus upload — now actually safe from this defect class.
+- [ ] Launch session: AWU+SCP collision winner; in-game test of both variants.
