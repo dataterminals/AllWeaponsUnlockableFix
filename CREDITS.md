@@ -19,21 +19,21 @@ Both unknowns were read off the page by Sylvia (Cloudflare blocks automated fetc
 | **The #110 page's permissions** | **No permission block on the page** | No affirmative grant exists. Copyright default applies: **no right to redistribute their assets.** |
 
 "No permission block" means nothing was *granted* — it does not mean "unrestricted". The regular
-Fix ships six skill roots converted out of LassyMorphee's pak (see below), so it is **not cleared
-for upload as currently built**. Three ways forward, Sylvia's call:
+Fix as then built shipped six skill roots converted out of LassyMorphee's pak, so it was **not
+cleared for upload**.
 
-1. **Rebuild the regular Fix from vanilla** (the Trees method): pull the CURRENT vanilla roots,
-   re-apply the intended grafts with this repo's own `skillpatch add` per
-   [`tools/fix_expected_grafts.json`](tools/fix_expected_grafts.json), re-derive the AllowTags
-   widening by rule instead of from the mod decode. Ships **zero LassyMorphee bytes** — same
-   function, permission-independent, and drops the two unmodified roots (BagMan/Gunhead) as a
-   bonus. The concept still gets credited, as Trees does.
-2. **Ask LassyMorphee** (Nexus DM) and wait. The mod ships from April 2026; the author may be
-   inactive. A DM is owed *anyway* — the ScavGirl carry-graft bug is theirs too
-   ([WORKLOG.md:252](WORKLOG.md)) — but option 2 makes the release wait on a reply.
-3. **Ship Trees only.** Already clear of the question entirely.
+**Decision taken same day (Sylvia): rebuild from vanilla.** Implemented immediately — the regular
+Fix is now built the way Trees always was: 4 roots pulled from the CURRENT game and re-grafted by
+this repo's own `skillpatch add` per [`tools/fix_expected_grafts.json`](tools/fix_expected_grafts.json),
+AllowTags widening derived **by rule** ([`tools/gen_allowtags.py`](tools/gen_allowtags.py):
+every PST/SMG row equippable by all six) instead of vendored from the mod decode, and the two
+unmodified roots (BagMan/Gunhead) dropped from the pak entirely. A/B-verified functionally
+identical to the prior build: every root's ChildSkills equal, all 53 table rows equal on every
+field. **The shipped pak now contains zero bytes from LassyMorphee's mod**; what it reproduces is
+the design, credited.
 
-Whichever path: the courtesy/bug-relay message to LassyMorphee should happen regardless.
+Still owed regardless: the courtesy/bug-relay DM to LassyMorphee — the ScavGirl carry-graft slip
+is theirs too ([WORKLOG.md:252](WORKLOG.md)).
 
 ---
 
@@ -41,19 +41,16 @@ Whichever path: the courtesy/bug-relay message to LassyMorphee should happen reg
 
 This is the distinction that matters, and it is easy to miss because one repository holds both.
 
-### `AllWeaponsUnlockableFix` (regular) — **contains LassyMorphee's work**
+### `AllWeaponsUnlockableFix` (regular) — **contained LassyMorphee's work until 2026-07-31**
 
-The build stages the author's pak and ships assets converted out of it:
+Historical: builds up to that date staged the author's pak, `to-legacy`'d six roots out of it,
+and vendored their AllowTags arrays as `mod_allowtags.json`. Those builds redistributed their
+assets and were never publicly released in that form after the question was raised.
 
-- [`tools/build_fix.sh:42`](tools/build_fix.sh) — stages their `AllSkills_P.pak/.ucas/.utoc`
-  (renamed `zzz_` so it wins the FPackageId collision).
-- [`tools/build_fix.sh:44-46`](tools/build_fix.sh) — `to-legacy` pulls **the 6 skill roots out of
-  their pak** ("mod wins"). Those roots are shipped in the output.
-- [`tools/mod_allowtags.json`](tools/mod_allowtags.json) — their 18 `AllowTags` edits, described in
-  the build script as *"vendored from the mod decode"*.
-
-**This build redistributes their assets.** If page #110 forbids reuploading, this is the build
-affected, and the answer is not "credit them harder" — it is don't upload, or ask.
+Current: `build_fix.sh` builds from **current vanilla only** (see the resolution above). The
+upstream pak is no longer an input to anything; `upstream/` remains as reference material
+(binaries gitignored), and `mod_allowtags.json` was retired in favour of the by-rule generator —
+its content survives in git history for diffing.
 
 ### `AllWeaponsUnlockableTrees` — **contains none of it**
 

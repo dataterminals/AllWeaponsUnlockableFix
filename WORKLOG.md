@@ -667,3 +667,49 @@ Eight bytes between good and regressed — check exactly, not approximately.
 - [x] `verify_grafts.py` gates every future `build_fix.sh` run.
 - [ ] Nexus upload — now actually safe from this defect class.
 - [ ] Launch session: AWU+SCP collision winner; in-game test of both variants.
+
+## 2026-07-31 — Session 5 (cont.): clean-room rebuild — the regular Fix ships zero upstream bytes
+
+Sylvia read page #110: the author is **LassyMorphee** and the page **grants no permissions** —
+so the regular Fix, which shipped six roots converted out of their pak, was not cleared for
+upload. Decision (Sylvia): **rebuild from vanilla**, the way Trees always was.
+
+### What changed
+
+`build_fix.sh` rewritten end-to-end. No upstream staging step exists anymore:
+
+- **4 roots from CURRENT vanilla** (`to-legacy` from the game paks), grafted by our own
+  `skillpatch add` per `fix_expected_grafts.json`. Spec order mirrors the historical output
+  (HRF, GRL, LMG, HMG). Live-build casing used for graft paths (`ActiveCharacters/Bagman/…`).
+- **BagMan/Gunhead roots not shipped** — upstream shipped them unmodified, and an unmodified
+  override is the future-patch footgun Session 1 removed from Trees. 5 shipped assets, not 8
+  (build asserts the count).
+- **AllowTags by rule, not by vendored decode.** New `tools/gen_allowtags.py`: every PST/SMG row
+  becomes equippable by all six characters, derived from the CURRENT base table each build.
+  Produces exactly the historical 18 edits on today's base — and keeps working if the devs add
+  PST/SMG rows. `mod_allowtags.json` (decoded from LassyMorphee's pak) retired; git history
+  keeps it for diffing.
+- The carry-graft strip step is **gone because it has nothing to strip** — upstream's roots never
+  enter the pipeline. `verify_grafts.py` still gates the output all the same.
+
+### Verified
+
+- Container verified; **381 soft refs, 0 dangling**; **all 6 roots match the design manifest**
+  (the 2 unshipped ones verify as base-content in the mount).
+- **A/B against the previous (upstream-derived) build:** every root's ChildSkills identical;
+  WeaponsDetailsData identical on **all 53 rows, every field**. Functionally the same pak.
+- Deployed to MO2, hash-verified; previous pak backed up to the session scratchpad.
+
+| artifact | inner `.ucas` | status |
+|---|---|---|
+| clean-room regular (07-31, this) | **75,174 B** | ✅ ship this — cleared, zero upstream bytes |
+| upstream-derived, grafts fixed (07-31 am) | 110,000 B | superseded — correct but ships their roots |
+| upstream-derived, carry regression | 110,008 B | ❌ never ship |
+| pre-patch | 112,133 B | ❌ never ship |
+
+### Status
+- [x] Provenance question closed: both variants are clean-room; only the *design* is
+      LassyMorphee's, credited in every shipped readme.
+- [ ] Nexus upload (both variants) — versions still to bump at upload time.
+- [ ] Courtesy/bug-relay DM to LassyMorphee (their ScavGirl carry slip) — owed on every path.
+- [ ] In-game pass on 24479102.

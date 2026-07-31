@@ -39,15 +39,13 @@ to license:
    the game's EULA and the Nexus Mods rules for that game -- not by this file.
 
 2. THE ORIGINAL MOD. "All Weapons Unlockable" (Nexus mod #110) is the work of
-   its author, LassyMorphee. The `AllWeaponsUnlockableFix` build ships six skill-tree root
-   assets converted out of that author's pak, plus their AllowTags edits
-   vendored as `tools/mod_allowtags.json`. Redistribution of that build is
-   subject to the permissions LassyMorphee sets on their own mod page (as of
-   2026-07-31: none granted -- see CREDITS.md).
-   Anything under `upstream/` is likewise theirs and is reference material only.
-
-   The `AllWeaponsUnlockableTrees` build is built from current vanilla assets
-   and inherits no content from #110; it borrows the concept only.
+   its author, LassyMorphee, whose page grants no permissions (verified
+   2026-07-31). As of that date BOTH builds here are constructed from current
+   vanilla game assets via this repository's own tooling and ship no content
+   from the original pak; they reproduce its design, which is credited.
+   Anything under `upstream/` remains theirs and is reference material only,
+   never an input to the shipped builds. (Historical builds before that date
+   did convert assets out of the original pak; see CREDITS.md.)
 
 3. VENDORED THIRD-PARTY BINARIES AND THEIR TERMS. In particular `retoc`
    (`tools/retoc/`), which carries its own licence at `tools/retoc/LICENSE`,

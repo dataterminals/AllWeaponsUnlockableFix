@@ -5,8 +5,11 @@ A compatibility rebuild of the "All Weapons Unlockable" mod (Nexus #110).
 
 WHAT THIS IS
   A single pak (AllWeaponsUnlockableFix_P.pak/.ucas/.utoc) - a drop-in replacement for the
-  original mod's pak. Same 8 overrides (the master weapon table + the 7 character skill-tree
-  roots), rebuilt against the current game build.
+  original mod's pak, with the same effect in-game. It is built entirely from the current game's
+  own files (none of the original mod's files are included or required) and ships 5 overrides:
+  the master weapon table plus the 4 skill-tree roots that actually change (Bag Man's and Gun
+  Head's trees don't change, so this build doesn't touch them - one less thing to break in a
+  future patch).
 
 UPDATED FOR THE JULY 2026 WEAPONS PATCH (build 24479102)
   That patch renamed every weapon's underlying data asset. Any build of this mod made before it
@@ -28,9 +31,11 @@ WHAT CHANGED vs the original mod
   2. ScavGirl skill tree. The original accidentally grafted two carry-capacity lines onto
      ScavGirl on top of the intended weapon unlocks: a duplicate "Equipment Runner" rig chain
      (Pack Mule / Gunrunner / Heavy Container rigs) and Shaman's "Carry Capacity" line. That
-     gave her carry perks she shouldn't have (essentially a second Shaman). This build removes
-     those two grafts; she keeps her native rig line and the four intended weapon unlocks. The
-     other characters' skill roots are untouched.
+     gave her carry perks she shouldn't have (essentially a second Shaman). This build does not
+     carry those grafts; she keeps her native rig line and the four intended weapon unlocks.
+  3. Provenance. This build is re-created from the current game files with the same intended
+     changes, rather than repackaging the original mod's files. Functionally identical, but
+     nothing in the download originates from the original pak.
 
   Net effect: same as the original mod (all weapons unlockable / usable across characters),
   minus the stale-table revert and minus ScavGirl's accidental carry perks.
@@ -61,7 +66,8 @@ UNINSTALL
 
 NOTES
   - Built and verified against game build 24479102. Verification decodes the finished pak inside
-    a full game mount and asserts every asset reference it contains still resolves - the check
-    that would have caught the issue described above before release.
+    a full game mount, asserts every asset reference it contains still resolves, and asserts
+    each skill root contains exactly the intended additions and drops nothing the game has.
   - A future patch that renames or restructures weapon assets will need another rebuild.
-  - Original mod by its Nexus #110 author; this is a community compatibility rebuild.
+  - Original mod "All Weapons Unlockable" by LassyMorphee (Nexus #110); this is a community
+    compatibility rebuild.

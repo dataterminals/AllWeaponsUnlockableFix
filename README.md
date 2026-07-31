@@ -4,16 +4,13 @@ A compatibility review/repair of the community mod **All Weapons Unlockable** fo
 *The Forever Winter* (Nexus mod [#110](https://www.nexusmods.com/theforeverwinter/mods/110)),
 targeting the current game build.
 
-> **Status:** built & statically verified. **Two** fixes vs the original: (1) weapon-table rebase,
-> (2) removed ScavGirl's accidental carry-perk grafts (surfaced by an in-game test — see
-> [`WORKLOG.md`](WORKLOG.md) Session 2). Pending a fresh in-game test of the corrected pak.
-> Target build **24097213 (0.9.3.9.2)**.
+> **Status:** rebuilt **clean-room from current vanilla** for build **24479102** (2026-07-31) —
+> zero bytes from the original pak, A/B-verified functionally identical to the prior build.
+> Verified: container, 0 dangling references, every root's graft set matches the vendored design
+> manifest. Deployed to local MO2; **Nexus upload pending** (this build is the one cleared to
+> ship). Still owed: an in-game pass on 24479102.
 > Get [`dist/AllWeaponsUnlockableFix/`](dist/AllWeaponsUnlockableFix). See [`WORKLOG.md`](WORKLOG.md),
 > [`docs/diagnosis.md`](docs/diagnosis.md), and [`docs/fix-notes.md`](docs/fix-notes.md).
->
-> Note: static analysis found the **original mod already works** on the current build (no crash;
-> skill grafts resolve). This rebuild is a correctness/future-proofing pass — it stops the mod's
-> whole-table `WeaponsDetailsData` override from reverting the live weapon table to April.
 
 ## Two builds
 
@@ -28,12 +25,13 @@ baggage. See [`docs/trees-notes.md`](docs/trees-notes.md).
 
 ## What the mod does
 
-"All Weapons Unlockable" is a **pure pak mod** (no UE4SS / TFWWorkbench dependency) — the IoStore
-triple `AllSkills_P.pak/.ucas/.utoc` (this fix ships the same triple renamed
-`AllWeaponsUnlockableFix_P.*`). It overrides **8 base assets** to make every weapon reachable
-on every character, two ways:
+"All Weapons Unlockable" is a **pure pak mod** (no UE4SS / TFWWorkbench dependency) — the
+original ships the IoStore triple `AllSkills_P.pak/.ucas/.utoc`; this fix ships its own triple
+`AllWeaponsUnlockableFix_P.*`, rebuilt from current vanilla with **5 overrides** (the weapon
+table + the 4 roots that actually change; BagMan/Gunhead are untouched by the design and so not
+shipped). Two mechanisms:
 
-- **Skill-tree roots** (7 assets, one per character): grafts weapon-**ALLOWUSE** skill nodes into
+- **Skill-tree roots**: grafts weapon-**ALLOWUSE** skill nodes into
   each character's Early-Access skill tree, so the weapons can be unlocked.
 - **`WeaponsDetailsData`** (the master weapon table): widens each weapon's `AllowTags` so more
   characters may equip it (adds BagMan to pistols, BagMan+OldMan to SMGs).
@@ -61,9 +59,10 @@ the devs add. See [`docs/diagnosis.md`](docs/diagnosis.md).
 
 ## Rebuilding (dev setup)
 
-Needs, all gitignored and re-fetched separately: `retoc` (`tools/retoc/retoc.exe`), the original mod
-paks under `upstream/`, the `forever-winter-datamine` toolchain (+ `ForeverWinter-5.4.2.usmap`), the
-game installed, Python 3, and the .NET 10 SDK.
+Needs, all gitignored and re-fetched separately: `retoc` (`tools/retoc/retoc.exe`), the
+`forever-winter-datamine` toolchain (+ `ForeverWinter-5.4.2.usmap`), the game installed, Python 3,
+and the .NET 10 SDK. The original mod under `upstream/` is **not** a build input for either
+variant anymore — reference only.
 
 ## Credit and licence
 
@@ -71,10 +70,10 @@ Original mod **All Weapons Unlockable** by **LassyMorphee**
 ([Nexus #110](https://www.nexusmods.com/theforeverwinter/mods/110)). This repository is a
 community **compatibility review/fix**.
 
-The two builds are **not** in the same position: the regular **Fix** ships six skill-tree roots
-converted out of LassyMorphee's pak, and their page grants **no permissions** (verified
-2026-07-31) — so that build is **not cleared for public redistribution as currently built**;
-**Trees** is built from current vanilla and inherits no content from #110, only the concept.
+LassyMorphee's page grants **no permissions** (verified 2026-07-31), so as of the same day
+**both builds are clean-room**: the regular **Fix** was rebuilt from current vanilla via this
+repo's own graft tooling (A/B-verified functionally identical, zero bytes from the original pak,
+5 assets instead of 8) and **Trees** always was. What both take from #110 is the design, credited.
 
 Full provenance — reporters, testers, tooling, and the ways forward on the permission question —
 is in [`CREDITS.md`](CREDITS.md). Read it before any public upload.
