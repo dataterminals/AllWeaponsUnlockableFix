@@ -64,4 +64,5 @@ NOTES
     a full game mount and asserts every asset reference it contains still resolves - the check
     that would have caught the issue described above before release.
   - A future patch that renames or restructures weapon assets will need another rebuild.
-  - Original mod by its Nexus #110 author; this is a community compatibility rebuild.
+  - Original mod "All Weapons Unlockable" by LassyMorphee (Nexus #110); this is a community
+    compatibility rebuild.

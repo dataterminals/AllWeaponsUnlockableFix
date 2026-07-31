@@ -4,35 +4,36 @@ This project is **derivative work layered on other people's work**, and the two 
 are not in the same position. This file records who is owed what, and — just as importantly —
 what is still unknown.
 
-Written 2026-07-31. If you are here to upload to Nexus, read
-[Unresolved](#unresolved--must-be-settled-before-any-public-upload) first.
+Written 2026-07-31; author + permissions resolved same day. If you are here to upload to
+Nexus, read [Resolved](#resolved-2026-07-31--and-the-decision-it-forces) first.
 
 ---
 
-## Unresolved — must be settled before any public upload
+## Resolved 2026-07-31 — and the decision it forces
 
-Two facts govern whether the regular Fix may be redistributed at all, and **neither is recorded
-anywhere in this repository**. Both are a single page-load from
-<https://www.nexusmods.com/theforeverwinter/mods/110> (Cloudflare blocks automated fetches; a
-logged-in browser gets it).
+Both unknowns were read off the page by Sylvia (Cloudflare blocks automated fetches):
 
-| Unknown | Why it matters | Status |
+| Fact | Value | Consequence |
 |---|---|---|
-| **The #110 author's Nexus username** | Every attribution in this repo — nine of them — says only "its Nexus author (#110)". Nobody wrote the name down. | ❌ **NOT RECORDED** |
-| **The #110 page's "Permissions and credits" block** | This is the actual governing document for redistributing the regular Fix. Never captured, never read into the record. | ❌ **NOT RECORDED** |
+| **The #110 author's username** | **LassyMorphee** | Recorded; attributions in this repo now name them. |
+| **The #110 page's permissions** | **No permission block on the page** | No affirmative grant exists. Copyright default applies: **no right to redistribute their assets.** |
 
-Do not guess either one. Fill them in here verbatim once read, then replace the nine anonymous
-references listed under [Where attribution currently lives](#where-attribution-currently-lives).
+"No permission block" means nothing was *granted* — it does not mean "unrestricted". The regular
+Fix ships six skill roots converted out of LassyMorphee's pak (see below), so it is **not cleared
+for upload as currently built**. Three ways forward, Sylvia's call:
 
-Three separate WORKLOG entries carry the unchecked box
-*"(optional) confirm original-author permission before any public redistribution"*
-([WORKLOG.md:203](WORKLOG.md), [:253](WORKLOG.md), [:347](WORKLOG.md)). The word *optional* was
-fair while this was local — deploying to a personal MO2 instance is private use. **It stops being
-optional at upload**, and only for the regular Fix. See below for why.
+1. **Rebuild the regular Fix from vanilla** (the Trees method): pull the CURRENT vanilla roots,
+   re-apply the intended grafts with this repo's own `skillpatch add` per
+   [`tools/fix_expected_grafts.json`](tools/fix_expected_grafts.json), re-derive the AllowTags
+   widening by rule instead of from the mod decode. Ships **zero LassyMorphee bytes** — same
+   function, permission-independent, and drops the two unmodified roots (BagMan/Gunhead) as a
+   bonus. The concept still gets credited, as Trees does.
+2. **Ask LassyMorphee** (Nexus DM) and wait. The mod ships from April 2026; the author may be
+   inactive. A DM is owed *anyway* — the ScavGirl carry-graft bug is theirs too
+   ([WORKLOG.md:252](WORKLOG.md)) — but option 2 makes the release wait on a reply.
+3. **Ship Trees only.** Already clear of the question entirely.
 
-Also outstanding: [WORKLOG.md:252](WORKLOG.md) — *"Relay to the tester / original #110 author
-(it's their bug too)"*. This project found a real bug in their mod (ScavGirl's accidental
-carry-perk grafts). Telling them is owed regardless of the licensing question.
+Whichever path: the courtesy/bug-relay message to LassyMorphee should happen regardless.
 
 ---
 
@@ -40,7 +41,7 @@ carry-perk grafts). Telling them is owed regardless of the licensing question.
 
 This is the distinction that matters, and it is easy to miss because one repository holds both.
 
-### `AllWeaponsUnlockableFix` (regular) — **contains the #110 author's work**
+### `AllWeaponsUnlockableFix` (regular) — **contains LassyMorphee's work**
 
 The build stages the author's pak and ships assets converted out of it:
 
@@ -76,8 +77,9 @@ asset, extracted from the game's own paks with `retoc` and repacked. This is the
 everything else and is governed by the game's EULA and the Nexus TFW page rules, not by anything
 in this repository.
 
-**2. The #110 author — "All Weapons Unlockable".** The original mod, its design, and (for the
-regular Fix only) shipped content. Name unknown — see [Unresolved](#unresolved--must-be-settled-before-any-public-upload).
+**2. LassyMorphee — "All Weapons Unlockable" (Nexus #110).** The original mod, its design, and
+(for the regular Fix only) shipped content. Their page carries no permission block, so no
+redistribution right exists for that content — see [Resolved](#resolved-2026-07-31--and-the-decision-it-forces).
 
 **3. Tooling.**
 
@@ -109,7 +111,9 @@ regular Fix only) shipped content. Name unknown — see [Unresolved](#unresolved
 
 ## Where attribution currently lives
 
-Nine places, all anonymous. Update each when the username is known:
+Swept 2026-07-31 — the living documents now name LassyMorphee (README, both shipped readme.txt
+files, fix-notes, diagnosis, build_fix.sh, LICENSE). WORKLOG history is append-only and keeps its
+original anonymous wording; that is deliberate. Original table for reference:
 
 | File | Wording |
 |---|---|

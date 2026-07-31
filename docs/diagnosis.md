@@ -1,6 +1,6 @@
 # Diagnosis — All Weapons Unlockable on build 24097213 (0.9.3.9.2)
 
-**Mod:** Nexus #110, ships 2026-04-15. **Method:** decoded the mod's pak vs. the live game with
+**Mod:** Nexus #110 by LassyMorphee, ships 2026-04-15. **Method:** decoded the mod's pak vs. the live game with
 CUE4Parse (base, mod-only, and base+mod full mounts), parsed the mod `.utoc` with `retoc`, and
 computed FPackageIds to confirm runtime binding. Repro scripts live in `work/` (`analyze_skills3.py`,
 `diff_weapons.py`, `fpackageid.py`).

@@ -65,4 +65,4 @@ SMGs `SMG01-09` gain `Pawn.Player.BagMan` + `Pawn.Player.OldMan`.
 - `AllowTags` is a soft eligibility list, not the hard equip gate (the skill/`RequiredGameplayTags`
   is) — so the character-access edits mainly affect loadout/shop visibility for those classes.
 - A future patch that changes the weapon table warrants a rebuild — re-run `tools/build_fix.sh`.
-- Attribution: original mod by its Nexus #110 author; this is a community compatibility rebuild.
+- Attribution: original mod by LassyMorphee (Nexus #110); this is a community compatibility rebuild.

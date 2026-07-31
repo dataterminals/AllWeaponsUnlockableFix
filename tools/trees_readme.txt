@@ -64,4 +64,5 @@ NOTES
     decoded in a full game mount and checked for dangling/null skill references and for
     unintended weapon-table drift. NOT yet tested in-game.
   - A future patch that changes the weapon table or the skill trees warrants a rebuild.
-  - Concept and the original mod by its Nexus #110 author; this variant is community work.
+  - Concept and the original mod by LassyMorphee (Nexus #110); this variant is community work
+    and shares none of the original mod's files.

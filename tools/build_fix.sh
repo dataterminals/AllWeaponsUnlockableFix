@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Rebuild the fixed AllWeaponsUnlockableFix_P pak for "All Weapons Unlockable" (Nexus #110).
+# Rebuild the fixed AllWeaponsUnlockableFix_P pak for "All Weapons Unlockable" (Nexus #110,
+# by LassyMorphee).
 #
 # WHAT'S WRONG: the mod's WeaponsDetailsData override is a WHOLE-TABLE override frozen at build
 # time. Two separate ways that bites:

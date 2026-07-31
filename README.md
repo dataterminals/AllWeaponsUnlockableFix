@@ -67,16 +67,17 @@ game installed, Python 3, and the .NET 10 SDK.
 
 ## Credit and licence
 
-Original mod **All Weapons Unlockable** by its Nexus author (#110). This repository is a community
-**compatibility review/fix**.
+Original mod **All Weapons Unlockable** by **LassyMorphee**
+([Nexus #110](https://www.nexusmods.com/theforeverwinter/mods/110)). This repository is a
+community **compatibility review/fix**.
 
 The two builds are **not** in the same position: the regular **Fix** ships six skill-tree roots
-converted out of the original author's pak, so redistributing it depends on their permission;
+converted out of LassyMorphee's pak, and their page grants **no permissions** (verified
+2026-07-31) — so that build is **not cleared for public redistribution as currently built**;
 **Trees** is built from current vanilla and inherits no content from #110, only the concept.
 
-Full provenance — including the bug reporters and testers, the tooling credits, and the facts about
-#110's permissions that are **still unverified** — is in [`CREDITS.md`](CREDITS.md). Read it before
-any public upload.
+Full provenance — reporters, testers, tooling, and the ways forward on the permission question —
+is in [`CREDITS.md`](CREDITS.md). Read it before any public upload.
 
 Code and documentation here are MIT ([`LICENSE`](LICENSE)); that grant covers the tooling only, not
 the game assets, the original author's content, or the built paks.
