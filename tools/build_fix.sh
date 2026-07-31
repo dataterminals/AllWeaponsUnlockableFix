@@ -85,4 +85,21 @@ BASELIST="$REPO/work/decode-out/base-list"; mkdir -p "$BASELIST"
 FW_OUT="$BASELIST" FW_PAKS="$GAME_PAKS" FW_USMAP="$USMAP" "$DECODER" list >/dev/null 2>&1
 python "$REPO/tools/verify_softrefs.py" "$VOUT/dumptree/shipped" "$BASELIST/filelist.txt"
 
+# Shareable zip, mirroring build_trees.sh. This did NOT used to be generated here, so
+# dist/AllWeaponsUnlockableFix.zip sat untouched from 07-19 and still held the pre-patch pak
+# (112133 B) long after the loose files were rebuilt -- i.e. the one artifact a user actually
+# downloads was the stale one. Generated every run now so it cannot drift again.
+# Paks go under Mods/ so the archive drops straight into Content\Paks\ manually AND installs in
+# Mod Organizer 2 without setting a data directory by hand.
+echo "[8/8] package shareable zip"
+ZIPSTAGE="$REPO/work/fix-zip"
+rm -rf "$ZIPSTAGE"; mkdir -p "$ZIPSTAGE/Mods"
+cp "$OUT"/AllWeaponsUnlockable_P.{pak,ucas,utoc} "$ZIPSTAGE/Mods/"
+cp "$REPO/tools/fix_readme.txt" "$ZIPSTAGE/readme.txt"
+cp "$REPO/tools/fix_readme.txt" "$OUT/readme.txt"
+rm -f "$REPO/dist/AllWeaponsUnlockableFix.zip"
+powershell -NoProfile -Command \
+  "Compress-Archive -Path '$(cygpath -w "$ZIPSTAGE")\*' -DestinationPath '$(cygpath -w "$REPO")\dist\AllWeaponsUnlockableFix.zip' -Force"
+echo "zip  -> $REPO/dist/AllWeaponsUnlockableFix.zip"
+
 echo "DONE -> $OUT"
