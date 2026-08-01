@@ -7,8 +7,9 @@ targeting the current game build.
 > **Status:** rebuilt **clean-room from current vanilla** for build **24479102** (2026-07-31) —
 > zero bytes from the original pak, A/B-verified functionally identical to the prior build.
 > Verified: container, 0 dangling references, every root's graft set matches the vendored design
-> manifest. Deployed to local MO2; **Nexus upload pending** (this build is the one cleared to
-> ship). Still owed: an in-game pass on 24479102.
+> manifest; re-verified clear on the **24501089** hotfix. Deployed to local MO2 and
+> **released on Nexus the night of 2026-07-31** — regular **1.2.1**, Trees **1.1.1**.
+> Still owed: an in-game pass on 24501089.
 > Get [`dist/AllWeaponsUnlockableFix/`](dist/AllWeaponsUnlockableFix). See [`WORKLOG.md`](WORKLOG.md),
 > [`docs/diagnosis.md`](docs/diagnosis.md), and [`docs/fix-notes.md`](docs/fix-notes.md).
 

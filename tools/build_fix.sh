@@ -18,7 +18,9 @@
 #
 # Verification: retoc verify (container) + verify_softrefs.py (every reference resolves against a
 # filelist regenerated from the live game) + verify_grafts.py (every root's ChildSkills == current
-# base + exactly the manifest — catches stray grafts, lost grafts, and reverted native children).
+# base + exactly the manifest — catches stray grafts, lost grafts, and reverted native children)
+# + verify_artifacts.py (dist/ agrees with tools/ — the readme and zip, which none of the above
+# look at; run it with no arguments before any upload, it needs neither game nor toolchain).
 #
 # Requires: retoc (tools/retoc/retoc.exe), the game installed, .NET SDK (skillpatch/tablepatch),
 #   the forever-winter-datamine usmap + decoder, python3. upstream/ NOT required.
@@ -56,11 +58,11 @@ graft() {  # graft <root-uasset-path-sans-ext> <Name=/Game/...> ...
   mv -f "$root.grafted.uexp"   "$root.uexp"
 }
 
-echo "[1/8] to-legacy the 4 modified roots from CURRENT VANILLA (no mod staged anywhere)"
+echo "[1/9] to-legacy the 4 modified roots from CURRENT VANILLA (no mod staged anywhere)"
 rm -rf "$LEGSK"; mkdir -p "$LEGSK"
 for k in $SKILLS; do "$RETOC" -a "$AES" to-legacy --version UE5_4 -f "$k" "$GAME_PAKS" "$LEGSK" >/dev/null 2>&1; done
 
-echo "[2/8] graft the weapon-ALLOWUSE nodes (skillpatch add, per fix_expected_grafts.json)"
+echo "[2/9] graft the weapon-ALLOWUSE nodes (skillpatch add, per fix_expected_grafts.json)"
 dotnet build -c Release -v q --nologo "$REPO/tools/skillpatch/skillpatch.csproj" >/dev/null
 graft "$TREES/ScavGirl/SD_Skill_EarlyAccess_ScavGirl_ROOT" \
   "SD_Skill_MaskMan_HRF_ALLOWUSE=$HRF" "SD_Skill_MaskMan_GRL_ALLOWUSE=$GRL" \
@@ -74,11 +76,11 @@ graft "$TREES/Oldman/SD_Skill_EarlyAccess_OldMan_Root" \
 graft "$TREES/MaskMan/SD_Skill_EarlyAccess_MaskMan_Root" \
   "SD_Skill_BagMan_HMG_ALLOWUSE=$HMG"
 
-echo "[3/8] to-legacy the CURRENT base WeaponsDetailsData"
+echo "[3/9] to-legacy the CURRENT base WeaponsDetailsData"
 rm -rf "$LEGBASE"; mkdir -p "$LEGBASE"
 "$RETOC" -a "$AES" to-legacy --version UE5_4 -f "WeaponsDetailsData" "$GAME_PAKS" "$LEGBASE" >/dev/null 2>&1
 
-echo "[4/8] derive AllowTags widening BY RULE from the live table, then apply (tablepatch)"
+echo "[4/9] derive AllowTags widening BY RULE from the live table, then apply (tablepatch)"
 BASETBL="$REPO/work/base-table"; rm -rf "$BASETBL"; mkdir -p "$BASETBL"
 FW_OUT="$BASETBL" FW_PAKS="$GAME_PAKS" FW_USMAP="$USMAP" \
   "$DECODER" dumptree "WeaponsDetailsData" base >/dev/null 2>&1
@@ -91,7 +93,7 @@ dotnet run -c Release --no-build --project "$REPO/tools/tablepatch/tablepatch.cs
   "$USMAP" "$GENTAGS" \
   "$LEGFIX/ForeverWinter/Content/Blueprints/Data/WeaponsDetailsData.uasset"
 
-echo "[5/8] assemble legacy tree (4 grafted roots + fixed table + scriptobjects.bin)"
+echo "[5/9] assemble legacy tree (4 grafted roots + fixed table + scriptobjects.bin)"
 rm -rf "$BUILD"; mkdir -p "$BUILD/ForeverWinter/Content/Blueprints/Data"
 cp -r "$LEGSK/ForeverWinter" "$BUILD/"
 cp "$LEGFIX/ForeverWinter/Content/Blueprints/Data/WeaponsDetailsData".{uasset,uexp} "$BUILD/ForeverWinter/Content/Blueprints/Data/"
@@ -99,7 +101,7 @@ cp "$LEGSK/scriptobjects.bin" "$BUILD/"
 N=$(find "$BUILD" -name '*.uasset' | wc -l)
 [ "$N" -eq 5 ] || { echo "expected exactly 5 shipped assets (4 roots + table), got $N"; exit 1; }
 
-echo "[6/8] to-zen -> pak + container verify"
+echo "[6/9] to-zen -> pak + container verify"
 mkdir -p "$OUT"
 "$RETOC" to-zen --version UE5_4 "$BUILD" "$OUT/AllWeaponsUnlockableFix_P.utoc" >/dev/null 2>&1
 "$RETOC" verify "$OUT/AllWeaponsUnlockableFix_P.utoc"
@@ -108,7 +110,7 @@ mkdir -p "$OUT"
 # regression. Decode the shipped pak in a full game mount and assert (a) every soft reference
 # resolves against a filelist regenerated from the LIVE game, (b) every root's ChildSkills equals
 # current base + exactly the vendored manifest. Both expectations regenerate per run.
-echo "[7/8] decode in a full mount + verify soft-object references + graft sets"
+echo "[7/9] decode in a full mount + verify soft-object references + graft sets"
 VSTAGE="$REPO/work/fix-verify-stage"; VOUT="$REPO/work/fix-verify"
 rm -rf "$VSTAGE" "$VOUT"; mkdir -p "$VSTAGE" "$VOUT"
 for f in "$GAME_PAKS"/*; do [ -f "$f" ] && ln "$f" "$VSTAGE/$(basename "$f")"; done
@@ -127,7 +129,7 @@ python "$REPO/tools/verify_grafts.py" "$VOUT/dumptree/shipped" "$BASEROOTS/dumpt
 
 # The zip regenerates every run so it cannot drift from the loose files (it did once — the one
 # artifact users download sat stale from 07-19 while the pak was rebuilt under it).
-echo "[8/8] package shareable zip"
+echo "[8/9] package shareable zip"
 ZIPSTAGE="$REPO/work/fix-zip"
 rm -rf "$ZIPSTAGE"; mkdir -p "$ZIPSTAGE/Mods"
 cp "$OUT"/AllWeaponsUnlockableFix_P.{pak,ucas,utoc} "$ZIPSTAGE/Mods/"
@@ -137,5 +139,16 @@ rm -f "$REPO/dist/AllWeaponsUnlockableFix.zip"
 powershell -NoProfile -Command \
   "Compress-Archive -Path '$(cygpath -w "$ZIPSTAGE")\*' -DestinationPath '$(cygpath -w "$REPO")\dist\AllWeaponsUnlockableFix.zip' -Force"
 echo "zip  -> $REPO/dist/AllWeaponsUnlockableFix.zip"
+
+# Record what this build consumed, then assert the artifacts agree with tools/. The stamp is the
+# part that matters later: it lets verify_artifacts.py tell, on any machine and without the
+# toolchain, whether dist/ was built from the sources currently in the repo. Trees 1.1.1 shipped a
+# readme from eleven days before its own build because nothing could answer that question.
+# Note this step CANNOT catch a stale build — running the build is what refreshes everything. It
+# catches a partial one. The run that catches staleness is `python tools/verify_artifacts.py`
+# with no arguments, before an upload.
+echo "[9/9] stamp build inputs + verify dist/ agrees with tools/"
+python "$REPO/tools/verify_artifacts.py" --stamp Regular
+python "$REPO/tools/verify_artifacts.py" --only Regular
 
 echo "DONE -> $OUT"

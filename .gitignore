@@ -9,6 +9,7 @@ decode-out/
 staging/
 staging-full/
 work/
+__pycache__/
 
 # Cooked game/mod binary assets — third-party + game-derived IP; NOT redistributed here.
 # We track the human-readable mod definition / analysis (JSON dumps, notes); not the cooked packs.

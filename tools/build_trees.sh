@@ -43,18 +43,18 @@ OUT="$REPO/dist/AllWeaponsUnlockableTrees"
 
 TABLE="ForeverWinter/Content/Blueprints/Data/WeaponsDetailsData"
 
-echo "[1/5] to-legacy the CURRENT vanilla roots + weapon table"
+echo "[1/9] to-legacy the CURRENT vanilla roots + weapon table"
 rm -rf "$LEGBASE"; mkdir -p "$LEGBASE"
 for k in EarlyAccess_BagMan_Root EarlyAccess_MaskMan_Root EarlyAccess_OldMan_Root \
          EarlyAccess_ScavGirl_ROOT EarlyAccess_Shaman_Root WeaponsDetailsData; do
   "$RETOC" -a "$AES" to-legacy --version UE5_4 -f "$k" "$GAME_PAKS" "$LEGBASE" >/dev/null 2>&1
 done
 
-echo "[2/5] build the patch tools"
+echo "[2/9] build the patch tools"
 dotnet build -c Release -v q --nologo "$REPO/tools/skillpatch/skillpatch.csproj" >/dev/null
 dotnet build -c Release -v q --nologo "$REPO/tools/tablepatch/tablepatch.csproj" >/dev/null
 
-echo "[3/5] graft the <CLASS> training nodes into each root (skillpatch add)"
+echo "[3/9] graft the <CLASS> training nodes into each root (skillpatch add)"
 rm -rf "$BUILD"; mkdir -p "$BUILD"
 cp -r "$LEGBASE/ForeverWinter" "$BUILD/"
 cp "$LEGBASE/scriptobjects.bin" "$BUILD/"
@@ -74,11 +74,11 @@ rm -f "$PLAN"
 # Row count is deliberately not hardcoded here — build 24479102 took the table 56 -> 53 by
 # deleting the RFL01_Blue/Green/Red dev-test rows. tablepatch reports what it actually saw,
 # and verify_trees.py asserts the exact expected count.
-echo "[4/5] widen AllowTags on the current vanilla table (tablepatch)"
+echo "[4/9] widen AllowTags on the current vanilla table (tablepatch)"
 dotnet run -c Release --no-build --project "$REPO/tools/tablepatch/tablepatch.csproj" -- patch \
   "$LEGBASE/$TABLE.uasset" "$USMAP" "$ALLOWTAGS" "$BUILD/$TABLE.uasset" | tail -1
 
-echo "[5/6] to-zen -> pak + container verify"
+echo "[5/9] to-zen -> pak + container verify"
 # NOTE: $OUT is wiped on every build, so the readme lives in tools/ and is copied in — don't
 # hand-edit dist/AllWeaponsUnlockableTrees/readme.txt, it won't survive the next run.
 rm -rf "$OUT"; mkdir -p "$OUT"
@@ -89,7 +89,7 @@ cp "$REPO/tools/trees_readme.txt" "$OUT/readme.txt"
 # `retoc verify` only checks the CONTAINER. A graft whose import path got mangled still produces a
 # structurally valid, "verified" pak — the reference just decodes as a null ChildSkills entry. So
 # decode the shipped pak in a full game mount and assert on the actual contents.
-echo "[6/6] decode the shipped pak in a full mount + verify contents"
+echo "[6/9] decode the shipped pak in a full mount + verify contents"
 DECODER="H:/Github Repositories/forever-winter-datamine/datamine/decoder/bin/Release/net10.0/fwextract.exe"
 VSTAGE="$REPO/work/trees-verify-stage"; VOUT="$REPO/work/trees-verify"
 rm -rf "$VSTAGE" "$VOUT"; mkdir -p "$VSTAGE" "$VOUT"
@@ -105,13 +105,14 @@ python "$REPO/tools/verify_trees.py" "$VOUT/dumptree/shipped"
 # verify_trees.py only asserted rows/tags/children. A user found it. Now the build finds it.
 # The filelist is regenerated from the LIVE BASE on every run, so this can never pass against a
 # stale expectation (the exact way the old base dumps silently went out of date).
-echo "[7/7] verify every soft-object reference resolves in the live build"
+echo "[7/9] verify every soft-object reference resolves in the live build"
 BASELIST="$REPO/work/decode-out/base-list"; mkdir -p "$BASELIST"
 FW_OUT="$BASELIST" FW_PAKS="$GAME_PAKS" FW_USMAP="$USMAP" "$DECODER" list >/dev/null 2>&1
 python "$REPO/tools/verify_softrefs.py" "$VOUT/dumptree/shipped" "$BASELIST/filelist.txt"
 
 # Shareable zip. The paks go under Mods/ inside the archive so it drops straight into
 # Content\Paks\ manually AND installs in Mod Organizer 2 without setting a data directory by hand.
+echo "[8/9] package shareable zip"
 ZIPSTAGE="$REPO/work/trees-zip"
 rm -rf "$ZIPSTAGE"; mkdir -p "$ZIPSTAGE/Mods"
 cp "$OUT"/AllWeaponsUnlockableTrees_P.{pak,ucas,utoc} "$ZIPSTAGE/Mods/"
@@ -120,4 +121,15 @@ rm -f "$REPO/dist/AllWeaponsUnlockableTrees.zip"
 powershell -NoProfile -Command \
   "Compress-Archive -Path '$(cygpath -w "$ZIPSTAGE")\*' -DestinationPath '$(cygpath -w "$REPO")\dist\AllWeaponsUnlockableTrees.zip' -Force"
 echo "zip  -> $REPO/dist/AllWeaponsUnlockableTrees.zip"
+
+# THIS VARIANT IS WHY verify_artifacts.py EXISTS. Trees 1.1.1 went to Nexus on 2026-07-31 with the
+# readme copied in at step 5 — except the last run of this script had been on 07-20, and the source
+# had been rewritten twice since (3808a4d renamed the other variant's pak, 591a233 added
+# LassyMorphee's name). The shipped readme told users to delete a file that no longer exists.
+# The stamp below records what this run consumed, so that question is answerable next time from a
+# checkout alone, with no game and no toolchain.
+echo "[9/9] stamp build inputs + verify dist/ agrees with tools/"
+python "$REPO/tools/verify_artifacts.py" --stamp Trees
+python "$REPO/tools/verify_artifacts.py" --only Trees
+
 echo "DONE -> $OUT"
